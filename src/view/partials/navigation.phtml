@@ -1,11 +1,28 @@
 <div class="base-navigation">
 <?php
+$pages = [];
 foreach ($navigation as $page) {
     $page = new \Base\Navigation\Page\Mvc(array_merge($page, [
         'serviceManager' => $this->serviceManager(),
     ]));
 
-    if ($page->isAllowed() && $page->isShowable()) {
+    if ($page->isAllowed() && $page->isShowable()) $pages[] = $page;
+}
+
+// Applications opt in through the root model; public consumers keep their navigation.
+$parentResolver = $this->viewModel()->getRoot()?->getVariable('navigation_parent_resolver');
+$parent = is_callable($parentResolver) ? $parentResolver($pages) : null;
+$parentHref = null;
+if ($parent instanceof \Base\Navigation\Page\Mvc && $parent->isAllowed() && $parent->isShowable()) {
+    $parentHref = $parent->getHref();
+    echo '<a href="' . $this->escapeHtmlAttr($parentHref) . '" class="btn btn-outline-secondary base-navigation-parent">';
+    echo 'Powrót';
+    echo ' <i class="fas fa-angle-double-left ms-2" aria-hidden="true"></i></a>';
+}
+
+foreach ($pages as $page) {
+    // Replace an existing link to the same parent instead of rendering it twice.
+    if ($parentHref === null || $page->getHref() !== $parentHref) {
         $class = $page->getClass();
         
         echo '<a href="' . $page->getHref() . '" class="btn btn-outline-primary ' . $class . '"' . $page->getAttributesAsString() . '>';

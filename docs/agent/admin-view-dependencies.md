@@ -93,3 +93,21 @@ walidacji rozwijają accordion. Kontroler waliduje POST przed renderowaniem.
 `aria-expanded`, `collapsed` i `show` opisują ten sam stan. Wskaźnik aktywnego
 filtra pomija puste kryteria i pola techniczne, lecz zachowuje wartość zero.
 Test: `tests/PaginatorFilterViewTest.php` (rzeczywisty partial, GET/POST/CSRF).
+
+## Powrót w partialu navigation
+
+Aplikacja może ustawić na głównym ViewModel `navigation_parent_resolver` jako
+callable tablicowy `[obiekt, 'metoda']`. Nie przekazuj Closure ani invokable:
+Laminas Variables automatycznie wywołuje obiekty callable bez argumentów.
+Partial przekazuje resolverowi tylko dozwolone i widoczne `Page\Mvc[]`;
+resolver zwraca stronę rodzica lub null. Base ponownie sprawdza dostęp i warunki,
+renderuje „Powrót” jako pierwszy `btn-outline-secondary`, a po etykiecie
+`fas fa-angle-double-left ms-2` z `aria-hidden=true`. Link o identycznym URL
+jest zastępowany, nie dublowany. Kontrakt nie używa referera ani history.back.
+
+Resolver jest opcjonalny; brak konfiguracji zachowuje istniejący renderer.
+Aplikacja ustala hierarchię i bezpieczne parametry rodzica oraz ogranicza
+konfigurację do admina. Nie rozszerzaj automatycznie paginatora, dropdownów
+wierszy, submitów formularzy ani publicznego menu. MVC sprawdza ten kontrakt
+rzeczywistym partialem w `AdminParentNavigationTest` (także pusty pasek,
+RBAC, deduplikacja, ID rodzica, brak opt-in oraz pozycja ikony).
