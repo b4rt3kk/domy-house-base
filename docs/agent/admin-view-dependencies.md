@@ -79,3 +79,17 @@ Zmienione PHP sprawdzać składniowo, uruchamiać odpowiednie testy aplikacji
 i `git diff --check`.
 
 Źródło usunięcia API: [jQuery 4 upgrade guide](https://jquery.com/upgrade-guide/4.0/).
+
+## Dolne akcje i początkowy stan filtra
+
+`base/navigation` renderuje same linki, bez tła. Widok strony umieszcza je
+po całej treści i paginatorze w `bg-body-tertiary p-3`. `base/form` zapewnia
+taki dolny box i przyjmuje opcjonalne `navigation` dla powrotów obok submitów;
+nie dokładaj drugiego paska nad formularzem.
+
+`base/paginator_filter` nie wywołuje `isValid()` podczas renderowania. Świeży
+GET i poprawny zapisany filtr są zwinięte; wyłącznie istniejące komunikaty
+walidacji rozwijają accordion. Kontroler waliduje POST przed renderowaniem.
+`aria-expanded`, `collapsed` i `show` opisują ten sam stan. Wskaźnik aktywnego
+filtra pomija puste kryteria i pola techniczne, lecz zachowuje wartość zero.
+Test: `tests/PaginatorFilterViewTest.php` (rzeczywisty partial, GET/POST/CSRF).

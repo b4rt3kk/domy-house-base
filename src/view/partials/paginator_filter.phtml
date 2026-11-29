@@ -7,13 +7,20 @@ $filterData = $paginator->getFilterData();
 <?php if ($form instanceof Base\Form\AbstractForm) : ?>
 <?php 
 $isFilteringActive = false;
+// Rendering must not validate a fresh GET (in particular its missing POST CSRF).
+$hasFilterErrors = !empty($form->getMessages());
 
 $formElements = $form->getElements();
 
 // sprawdzenie czy klucz tablicy filter data jest tożsamy z nazwą elementu z elementów formularza filtra paginatora
 foreach ($formElements as $element) {
     /* @var $element \Laminas\Form\Element */
-    if (in_array($element->getName(), array_keys($filterData))) {
+    if (!($element instanceof \Laminas\Form\Element\Hidden)
+        && !($element instanceof \Laminas\Form\Element\Csrf)
+        && !($element instanceof \Laminas\Form\Element\Button)
+        && !($element instanceof \Laminas\Form\Element\Submit)
+        && array_key_exists($element->getName(), $filterData)
+        && !in_array($filterData[$element->getName()], ['', null, []], true)) {
         $isFilteringActive = true;
     }
 }
@@ -21,11 +28,11 @@ foreach ($formElements as $element) {
 <div class="accordion">
   <div class="accordion-item">
     <h2 class="accordion-header">
-      <button class="accordion-button <?php echo $form->isValid() ? "collapsed" : null; ?>" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo $id; ?>" aria-expanded="false" aria-controls="<?php echo $id; ?>">
+      <button class="accordion-button <?php echo $hasFilterErrors ? "" : "collapsed"; ?>" type="button" data-bs-toggle="collapse" data-bs-target="#<?php echo $id; ?>" aria-expanded="<?= $hasFilterErrors ? 'true' : 'false' ?>" aria-controls="<?php echo $id; ?>">
         Filtr wyszukiwania <?php echo !empty($isFilteringActive) ? '&nbsp;<strong>[Tak]</strong>' : ''; ?>
       </button>
     </h2>
-    <div id="<?php echo $id; ?>" class="accordion-collapse collapse <?php echo !$form->isValid() ? "show" : null; ?>">
+    <div id="<?php echo $id; ?>" class="accordion-collapse collapse <?php echo $hasFilterErrors ? "show" : ""; ?>">
       <div class="accordion-body">
         <?php echo $this->partial('base/form', ['form' => $form]); ?>
       </div>

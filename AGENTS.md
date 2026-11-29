@@ -68,6 +68,8 @@
 - Use the repository's issue-branch convention for issue work. Without an issue, create `task/<short-kebab-case-description>` from `master`; if that name exists, append the lowest available numeric suffix. Never use `master/...`, because it conflicts with the existing `master` ref.
 - After the user accepts the implementation, the work must be integrated into `master` through the GitHub workflow. If the acceptance does not explicitly authorize the exact push, pull request, and merge, request that approval first. Never commit directly to `master`, and do not deploy automatically.
 
+- Początkowy stan accordionu filtra oraz dolne paski nawigacji/formularza: `docs/agent/admin-view-dependencies.md`. Renderer nie waliduje świeżego GET; błędny POST musi pozostać rozwinięty.
+
 ## Formularze i walidacja
 
 - Przed zmianą dowolnego formularza, jego walidacji, kontraktu błędów API lub komunikatów przeczytaj `docs/agent/form-validation.md`. Zachowaj zgodność reguł Angular/API oraz wszystkie błędy przy polach bez dublowania nad formularzem oraz pojedyncze komunikaty ogólne; sam toast nie wystarcza.
