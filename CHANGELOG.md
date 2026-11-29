@@ -5,6 +5,12 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+## [2.3.9] - 2026-11-29
+
+### Naprawiono
+
+- Opcjonalny powrót do rodzica we wspólnym `base/navigation`: pierwszy przycisk outline-secondary z ikoną po prawej, bez duplikowania istniejącego linku. Aktywacja przez aplikację; pozostałe layouty zachowują dotychczasową nawigację.
+
 ## [2.3.8] - 2026-11-29
 
 ### Naprawiono
