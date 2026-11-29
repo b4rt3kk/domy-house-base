@@ -101,8 +101,8 @@ callable tablicowy `[obiekt, 'metoda']`. Nie przekazuj Closure ani invokable:
 Laminas Variables automatycznie wywołuje obiekty callable bez argumentów.
 Partial przekazuje resolverowi tylko dozwolone i widoczne `Page\Mvc[]`;
 resolver zwraca stronę rodzica lub null. Base ponownie sprawdza dostęp i warunki,
-renderuje „Powrót” jako pierwszy `btn-outline-secondary`, a po etykiecie
-`fas fa-angle-double-left ms-2` z `aria-hidden=true`. Link o identycznym URL
+renderuje „Powrót” jako pierwszy `btn-outline-secondary`, a przed etykietą
+`fas fa-angle-double-left me-2` z `aria-hidden=true`. Link o identycznym URL
 jest zastępowany, nie dublowany. Kontrakt nie używa referera ani history.back.
 
 Resolver jest opcjonalny; brak konfiguracji zachowuje istniejący renderer.

@@ -16,8 +16,7 @@ $parentHref = null;
 if ($parent instanceof \Base\Navigation\Page\Mvc && $parent->isAllowed() && $parent->isShowable()) {
     $parentHref = $parent->getHref();
     echo '<a href="' . $this->escapeHtmlAttr($parentHref) . '" class="btn btn-outline-secondary base-navigation-parent">';
-    echo 'Powrót';
-    echo ' <i class="fas fa-angle-double-left ms-2" aria-hidden="true"></i></a>';
+    echo '<i class="fas fa-angle-double-left me-2" aria-hidden="true"></i> Powrót</a>';
 }
 
 foreach ($pages as $page) {

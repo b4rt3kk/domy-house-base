@@ -5,6 +5,12 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+## [2.3.10] - 2026-11-29
+
+### Naprawiono
+
+- Ikona przycisku Powrót znajduje się po lewej stronie etykiety we wspólnym navigation (#55).
+
 ## [2.3.9] - 2026-11-29
 
 ### Naprawiono
