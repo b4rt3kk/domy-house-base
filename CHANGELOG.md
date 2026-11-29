@@ -5,6 +5,12 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+## [2.3.8] - 2026-11-29
+
+### Naprawiono
+
+- Filtr paginatora startuje zwinięty bez walidowania GET i brakującego CSRF; błędy POST rozwijają accordion ze zgodnym ARIA. Opcjonalna nawigacja formularza korzysta ze wspólnego dolnego paska.
+
 ## [2.1.0] - 2026-11-27
 
 ### Bezpieczeństwo

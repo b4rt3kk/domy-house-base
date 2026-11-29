@@ -70,8 +70,9 @@ if ($form instanceof \Base\Form\AbstractForm) {
         }
     }
 
-    if (!empty($buttons)) {
+    if (!empty($buttons) || !empty($navigation)) {
         echo '<div class="p-3 bg-body-tertiary">';
+        if (!empty($navigation)) echo $this->partial('base/navigation', ['navigation' => $navigation]);
 
         foreach ($buttons as $button) {
             echo $this->formElement($button);
