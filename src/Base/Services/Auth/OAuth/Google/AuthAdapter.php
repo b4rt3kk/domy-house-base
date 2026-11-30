@@ -19,6 +19,33 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
     protected $scope;
     
     protected $token;
+    protected $state;
+
+    public function setState($state): void
+    {
+        $this->state = $state;
+    }
+
+    private function stateContext(): string
+    {
+        return hash('sha256', (string) $this->getGOauthClientId() . "\0" . (string) $this->getGOauthRedirectUri());
+    }
+
+    protected function consumeState(): bool
+    {
+        $storage = $this->getStorageContainer();
+        $states = (array) ($storage->oauthStates ?? []);
+        if (!is_string($this->state) || !preg_match('/^[a-f0-9]{64}$/D', $this->state)) {
+            return false;
+        }
+        $key = hash('sha256', $this->state);
+        $entry = $states[$key] ?? null;
+        unset($states[$key]);
+        $storage->oauthStates = $states;
+        return is_array($entry) && ($entry['expires'] ?? 0) > time()
+            && hash_equals($this->stateContext(), (string) ($entry['context'] ?? ''));
+    }
+
     
     public function getGOauthClientId()
     {
@@ -103,30 +130,20 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
     public function authenticate()
     {
         $code = $this->getCode();
-        
-        $client = $this->getClient();
         $storageContainer = $this->getStorageContainer();
-        
-        if (!empty($code)) {
-            $client->fetchAccessTokenWithAuthCode($code);
-            
-            // pobranie tokena i zapisanie w sesji
-            $token = $client->getAccessToken($client);
-            $storageContainer->token = $token;
+        // Never authenticate a callback from a cached provider token.
+        unset($storageContainer->token);
+        $validState = $this->consumeState();
+        if (!is_string($code) || $code === '' || !$validState) {
+            $this->callEvent(self::EVENT_LOGIN_FAILED);
+            return new \Laminas\Authentication\Result(\Laminas\Authentication\Result::FAILURE, null, ['Invalid OAuth response']);
         }
-        
-        if (isset($storageContainer->token)) {
-            $token = $storageContainer->token;
-            
-            // ustanowienie tokena zapisanego w sesji
-            $client->setAccessToken($token);
-        }
-        
-        if ($client->getAccessToken()) {
-            $service = $this->getService($client);
-            
-            $userInfo = $service->userinfo->get();
+        $client = $this->getClient();
+        $token = $client->getAccessToken('authorization_code', ['code' => $code]);
+        $storageContainer->token = $token->getToken();
+        $userInfo = $this->getUserInfo($client, $token);
 
+        if ($userInfo) {
             if (empty($userInfo->email)) {
                 throw new \Exception("Nie udało się pobrać adresu email");
             }
@@ -237,47 +254,47 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
     
     public function logout()
     {
-        $client = $this->getClient();
-        $client->revokeToken();
-        
-        $this->clearStorageCondainerData();
+        $token = $this->getStorageContainer()->token ?? null;
+        if (is_array($token)) $token = $token['access_token'] ?? null;
+        try {
+            if (is_string($token) && $token !== '') {
+                $this->getClient()->getHttpClient()->post('https://oauth2.googleapis.com/revoke', [
+                    'form_params' => ['token' => $token], 'timeout' => 10,
+                ]);
+            }
+        } finally {
+            $this->clearStorageCondainerData();
+        }
     }
     
     public function getOAuthUrl()
     {
         $gClient = $this->getClient();
-        
-        return $gClient->createAuthUrl();
+        $storage = $this->getStorageContainer();
+        $states = array_filter((array) ($storage->oauthStates ?? []), static function ($entry) {
+            return is_array($entry) && ($entry['expires'] ?? 0) > time();
+        });
+        // Bound session growth while allowing independent login tabs.
+        $states = array_slice($states, -4, null, true);
+        $state = bin2hex(random_bytes(32));
+        $states[hash('sha256', $state)] = ['expires' => time() + 600, 'context' => $this->stateContext()];
+        $storage->oauthStates = $states;
+        return $gClient->getAuthorizationUrl(['state' => $state]);
     }
     
-    /**
-     * @return \Google\Client
-     */
+    /** One Composer-managed OAuth provider; no second Google SDK autoloader. */
     protected function getClient()
     {
-        $gClient = new \Google\Client();
-        $gClient->setApplicationName($this->getGOauthApplicationName());
-        $gClient->setClientId($this->getGOauthClientId());
-        $gClient->setClientSecret($this->getGOauthClientSecret());
-        $gClient->setRedirectUri($this->getGOauthRedirectUri());
-        $gClient->addScope(\Google\Service\Oauth2::USERINFO_EMAIL);
-        $gClient->addScope(\Google\Service\Oauth2::USERINFO_PROFILE);
-        
-        return $gClient;
+        return new \League\OAuth2\Client\Provider\Google([
+            'clientId' => $this->getGOauthClientId(),
+            'clientSecret' => $this->getGOauthClientSecret(),
+            'redirectUri' => $this->getGOauthRedirectUri(),
+        ]);
     }
-    
-    /**
-     * @param object $client
-     * @return \Google\Service\Oauth2
-     */
-    protected function getService($client = null)
+
+    protected function getUserInfo($client, $token)
     {
-        if (empty($client)) {
-            $client = $this->getClient();
-        }
-        
-        $service = new \Google\Service\Oauth2($client);
-        
-        return $service;
+        $owner = $client->getResourceOwner($token);
+        return (object) ['id' => $owner->getId(), 'email' => $owner->getEmail()];
     }
 }

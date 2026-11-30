@@ -42,14 +42,16 @@ final class P1SecurityTest extends TestCase
             $adapter=new class($virtual,$locked,$active,$model) extends Base\Services\Auth\OAuth\Google\AuthAdapter {
                 public array $events=[];
                 public function __construct(private bool $virtual,private bool $locked,private bool $active,private $model) {}
-                protected function getClient() { return new class { public function getAccessToken(){return ['access_token'=>'synthetic'];} }; }
+                protected function consumeState(): bool { return true; }
+                protected function getClient() { return new class { public function getAccessToken($grant, $options){return new \League\OAuth2\Client\Token\AccessToken(['access_token'=>'synthetic']);} }; }
                 protected function getStorageContainer() { return new stdClass(); }
-                protected function getService($client=null) { return (object)['userinfo'=>new class { public function get(){return (object)['id'=>'google-fixture','email'=>'fixture@example.test'];} }]; }
+                protected function getUserInfo($client, $token) { return (object)['id'=>'google-fixture','email'=>'fixture@example.test']; }
                 protected function getUserByLoginRow($login) { return (object)['id'=>7,'is_virtual'=>$this->virtual,'is_locked'=>$this->locked,'is_active'=>$this->active]; }
                 public function getModel() { return $this->model; }
                 public function setUserRow($row) { $this->userRow=$row; }
                 public function callEvent($event) { $this->events[]=$event; }
             };
+            $adapter->setCode('synthetic-code');
             $adapter->setRowPostConditions([['condition'=>['is_virtual'=>false]],['condition'=>['is_locked'=>false]],['condition'=>['is_active'=>true]]]);
             $result=$adapter->authenticate();
             self::assertSame($allowed,$result->isValid());

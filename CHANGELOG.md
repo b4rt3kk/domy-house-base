@@ -5,6 +5,13 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+## [2.3.11] - 2026-11-30
+
+### Bezpieczeństwo
+
+- Google OAuth wymaga jednorazowego stanu sesji przed wymianą kodu; korzysta z Composer-managed league/oauth2-google, bez drugiego SDK (#59).
+- Eksport CSV neutralizuje formuły w tekstach i nagłówkach, zachowując kwoty i strukturę pliku (#49).
+
 ## [2.3.10] - 2026-11-29
 
 ### Naprawiono
