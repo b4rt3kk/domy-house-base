@@ -19,3 +19,8 @@
 - Regresje: `tests/P1SecurityTest.php`, uruchamiane PHPUnit z autoloaderem
   konsumenta MVC. Testy korzystają z rzeczywistych klas Base, atrap OAuth/modeli
   oraz syntetycznych haseł; nie kontaktują się z zewnętrznym dostawcą.
+
+- Google OAuth korzysta z `league/oauth2-google` z głównego Composera konsumenta. Nie dołączaj drugiego vendora Google SDK. Dane klienta/callback pozostają ustawieniami aplikacji; poprawka nie rotuje sekretów.
+- Authorization URL ma losowy 256-bitowy state. W sesji przechowujemy jego skrót, kontekst client ID/callback i ważność 10 minut, maksymalnie pięć prób równoległych. Callback zużywa stan przed wymianą kodu; stan pusty/obcy/wygasły/powtórzony albo brak kodu kończy logowanie bez użycia zapisanego tokena.
+- CSV chroni także nagłówki. Tekst z prefiksem =,+,-,@ (również po białych znakach) lub początkowym tab/CR/LF otrzymuje apostrof. Liczby PHP i całe dziesiętne zapisy liczb ze znakiem minus pozostają liczbami; wyrażenie -1+2 jest tekstem. Separator, cytowanie i zapisane dane nie zmieniają się. Ochrona dotyczy wygenerowanego pliku; ponowny zapis w arkuszu wymaga zachowania typu tekstowego.
+- Regresje: `OAuthStateTest`, `CsvSafetyTest` oraz `P1SecurityTest`. Testy bez sieci i prawdziwych tokenów, uruchamiane autoloaderem MVC. CI biblioteki sprawdza składnię i metadane; pełne testy kontraktów wymagają zależności konsumenta.

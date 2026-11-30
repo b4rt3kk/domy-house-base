@@ -1,0 +1,24 @@
+name: Validate shared PHP library
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --no-check-publish
+      - name: Validate PHP source and regression syntax
+        run: find src tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - run: git diff --check

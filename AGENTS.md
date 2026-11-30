@@ -61,6 +61,8 @@
 
 ## Task branch workflow
 
+- A read-only audit does not require changing branches or synchronizing the checkout. Record the inspected revision; apply the branch workflow below before implementation. Report documentation drift without automatic edits when the user requested read-only work.
+
 - Never run `git clone` or `git worktree add` merely to start, continue, or isolate a task. Work in the user-selected existing repository; creating another checkout or worktree requires explicit user approval.
 - This repository uses only `master` as its base and integration branch; do not create or expect `develop` or `release/*` branches. Unless the user explicitly names a different base, start every new task by switching the current existing checkout to local `master` and aligning it with `origin/master`.
 - Before switching branches, inspect the current branch and worktree. If there are staged, unstaged, or untracked changes, do not commit, push, stash, discard, or carry them onto another branch automatically. Summarize their purpose and scope from `git status`, a diff summary, and only the focused diff needed to explain them. Then present a numbered prompt: (1) finish them on the current branch, with separate commit/push approval; (2) stash them, including untracked files, under a descriptive label; (3) continue the new task on the current branch as an explicit exception; or (4) provide another instruction as free text. Wait for the user's choice.

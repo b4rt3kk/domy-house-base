@@ -153,13 +153,13 @@ class Generator extends \Base\Logic\AbstractLogic
         
         $stream = fopen("php://temp", 'w');
         
-        fputcsv($stream, $headers, $this->getSeparator(), $this->getEnclosure(), $this->getEscapeCharacter());
+        fputcsv($stream, array_map([$this, 'spreadsheetCell'], $headers), $this->getSeparator(), $this->getEnclosure(), $this->getEscapeCharacter());
         
         foreach ($data as $row) {
             $csvRow = [];
             
             foreach (array_keys($headers) as $header) {
-                $csvRow[] = $row[$header];
+                $csvRow[] = $this->spreadsheetCell($row[$header]);
             }
             
             fputcsv($stream, $csvRow, $this->getSeparator(), $this->getEnclosure(), $this->getEscapeCharacter());
@@ -174,6 +174,17 @@ class Generator extends \Base\Logic\AbstractLogic
         return $content;
     }
     
+    /** Preserve numeric values, but never let untrusted text become a formula. */
+    protected function spreadsheetCell($value)
+    {
+        if (!is_string($value) || $value === '') return $value;
+        // Database decimal values are strings. Only plain signed decimals are numeric;
+        // expressions, exponents, whitespace and control characters are not exempt.
+        if (preg_match('/^-?[0-9]+(?:[.,][0-9]+)?$/D', $value)) return $value;
+        if (preg_match('/^[\x00-\x20]*[=+@-]|^[\t\r\n]/', $value)) return "'" . $value;
+        return $value;
+    }
+
     public function outputFile()
     {
         $fileName = $this->getFileName();
