@@ -16,7 +16,7 @@ class AbstractHelperFactory implements FactoryInterface
      * @throws \Exception
      */
     #[\Override]
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
     {
         if (!class_exists($requestedName)) {
             throw new \Exception(sprintf("Klasa %s nie istnieje", $requestedName));

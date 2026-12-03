@@ -7,7 +7,7 @@ use Laminas\ServiceManager\Factory\FactoryInterface;
 class AccessFactory implements FactoryInterface
 {
 
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
     {
         $rbacManager = $container->get(\Base\Services\Rbac\RbacManager::class);
         

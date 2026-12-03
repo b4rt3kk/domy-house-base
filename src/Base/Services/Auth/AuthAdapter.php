@@ -4,7 +4,6 @@ namespace Base\Services\Auth;
 use Base\Db\Table\AbstractModel;
 use Laminas\Authentication\Adapter\AdapterInterface;
 use Laminas\Authentication\Result;
-use Laminas\Crypt\Password\PasswordInterface;
 use Laminas\ServiceManager\ServiceManager;
 
 class AuthAdapter extends AbstractAuthAdapter

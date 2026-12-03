@@ -19,7 +19,7 @@ abstract class MailFactory implements FactoryInterface
      * @param array $options
      * @return \Base\Services\Transport\Mail
      */
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
     {
         $mail = new \Base\Services\Transport\Mail();
         $mail->setServiceManager($container);

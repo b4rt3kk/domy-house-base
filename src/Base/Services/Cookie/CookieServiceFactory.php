@@ -10,7 +10,7 @@ class CookieServiceFactory implements \Laminas\ServiceManager\Factory\FactoryInt
      * @param array $options
      * @return \Base\Services\Cookie\Cookie
      */
-    public function __invoke(\Interop\Container\ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(\Interop\Container\ContainerInterface $container, $requestedName, ?array $options = null)
     {
         $cookie = new Cookie();
         $cookie->setServiceManager($container);

@@ -18,7 +18,7 @@ class AbstractLogicFactory implements AbstractFactoryInterface
         return $return;
     }
     
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
     {
         $logic = new $requestedName();
         /* @var $logic \Base\Logic\AbstractLogic */

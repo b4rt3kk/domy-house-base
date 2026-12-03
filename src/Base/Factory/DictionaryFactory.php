@@ -14,7 +14,7 @@ class DictionaryFactory implements FactoryInterface
      * @return \Base\Dictionary
      * @throws \Exception
      */
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
     {
         $dictionary = new $requestedName();
         /* @var $logic \Base\Dictionary */

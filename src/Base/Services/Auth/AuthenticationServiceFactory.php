@@ -23,7 +23,7 @@ abstract class AuthenticationServiceFactory implements FactoryInterface
      * @param array $options
      * @return AuthenticationService
      */
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
     {
         $sessionManager = $container->get(SessionManager::class);
         /* @var $sessionManager SessionManager */

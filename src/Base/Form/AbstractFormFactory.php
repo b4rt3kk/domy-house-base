@@ -17,7 +17,7 @@ class AbstractFormFactory implements AbstractFactoryInterface
         return $return;
     }
     
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
     {
         $class = new $requestedName();
         /* @var $class \Base\Form\AbstractForm */

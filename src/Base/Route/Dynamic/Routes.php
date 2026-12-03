@@ -438,20 +438,9 @@ class Routes
         return $return;
     }
     
-    /**
-     * Pobierz adapter cache
-     * @return \Laminas\Cache\Storage\Adapter\AbstractAdapter
-     */
     protected function getStorage()
     {
-        $storageFactory = $this->getServiceManager()->get(\Laminas\Cache\Service\StorageAdapterFactoryInterface::class);
-        /* @var $storageFactory \Laminas\Cache\Service\StorageAdapterFactory */
-        
-        $config = $this->getServiceManager()->get('Config')['cache'];
-        
-        $cache = $storageFactory->createFromArrayConfiguration($config);
-        
-        return $cache;
+        return \Base\Cache\StorageProvider::get($this->getServiceManager());
     }
     
     protected function getCachePrefix()

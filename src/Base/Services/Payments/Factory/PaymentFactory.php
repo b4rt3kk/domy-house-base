@@ -14,7 +14,7 @@ class PaymentFactory implements FactoryInterface
      * @return \Base\Services\Payments\AbstractPayment
      * @throws \Exception
      */
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
     {
         $payment = new $requestedName();
         

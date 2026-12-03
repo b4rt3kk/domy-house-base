@@ -199,6 +199,9 @@ abstract class AbstractAuthAdapter implements AdapterInterface
 
     public function getCryptClass()
     {
+        if ($this->cryptClass === \Laminas\Crypt\Password\Bcrypt::class && !class_exists($this->cryptClass)) {
+            return Bcrypt::class;
+        }
         return $this->cryptClass;
     }
 
@@ -308,7 +311,7 @@ abstract class AbstractAuthAdapter implements AdapterInterface
     }
 
     /**
-     * @return PasswordInterface
+     * @return PasswordInterface|Bcrypt
      * @throws \Exception
      */
     public function getCrypt()
@@ -321,7 +324,7 @@ abstract class AbstractAuthAdapter implements AdapterInterface
 
         $crypt = new $cryptClass();
 
-        if (!$crypt instanceof PasswordInterface) {
+        if (!$crypt instanceof Bcrypt && !$crypt instanceof PasswordInterface) {
             throw new \Exception(sprintf('Crypt method has to implement %s', PasswordInterface::class));
         }
 

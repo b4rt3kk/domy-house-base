@@ -24,7 +24,7 @@ class AbstractCommandFactory implements AbstractFactoryInterface
      * @param array $options
      * @return \Base\Command\Command
      */
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
     {
         $command = new $requestedName();
         /* @var $logic \Base\Command\Command */

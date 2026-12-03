@@ -5,6 +5,15 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+### Zmieniono
+
+- Modele, słowniki i trasy mogą używać wspólnej usługi cache dostarczanej przez konsumenta. Starsze aplikacje zachowują obsługę skonfigurowanej fabryki Laminas.
+
+- Fabryki jawnie przyjmują opcjonalną tablicę opcji także na PHP 8.6.
+  CI sprawdza składnię źródeł i widoków na PHP 8.2 i 8.6 (MVC #1186).
+
+- Adapter logowania obsługuje natywne bcrypt także po usunięciu pośredniej zależności laminas-crypt. Zachowano koszt, format i weryfikację istniejących haseł.
+
 ## [2.3.11] - 2026-11-30
 
 ### Bezpieczeństwo
