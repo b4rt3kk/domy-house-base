@@ -10,10 +10,9 @@
 namespace Base\Services\Auth;
 
 use Interop\Container\ContainerInterface;
-use Laminas\Authentication\AuthenticationService;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 use Laminas\Session\SessionManager;
-use Laminas\Authentication\Storage\Session as SessionStorage;
+use Laminas\Session\Container as SessionContainer;
 
 abstract class AuthenticationServiceFactory implements FactoryInterface
 {
@@ -33,7 +32,7 @@ abstract class AuthenticationServiceFactory implements FactoryInterface
             $sessionManager->destroy();
         }
         
-        $authStorage = new SessionStorage('Laminas_Auth', 'session', $sessionManager);
+        $authStorage = new IdentityStorage(new SessionContainer('Laminas_Auth', $sessionManager));
         $authAdapter = new AuthAdapter();
         /* @var $authAdapter AuthAdapter */
         $authAdapter->setServiceManager($container);

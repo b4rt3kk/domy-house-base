@@ -7,6 +7,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ### Zmieniono
 
+- Zmiana niezgodna dla konsumentów Base (#1186, MAJOR przy wydaniu). Logowanie i odczyt tożsamości używają klas Base zamiast laminas-authentication. Konsument aktualizuje klucze usług, typy i pomocnik widoku, a podczas rollbacku przywraca poprzedni lockfile i obraz. Format sesji `Laminas_Auth.session` zostaje zachowany.
+
 - Wysyłka przez Symfony Mailer korzysta z istniejącego zapisu pisma i oznacza wysyłkę dopiero po przyjęciu przez transport. Dotychczasowy interfejs wysyłki Laminas pozostaje dostępny dla starszych konsumentów.
 
 - Pierwszy zapis do nowego pliku logu z włączoną rotacją działa bez ostrzeżenia PHP. Adres połączenia HTTP pochodzi nadal z REMOTE_ADDR.

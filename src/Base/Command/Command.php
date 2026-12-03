@@ -396,8 +396,8 @@ abstract class Command extends \Symfony\Component\Console\Command\Command implem
     {
         $authManager = $this->getServiceManager()->get(\Base\Services\Auth\AuthManager::class);
         /* @var $authManager \Base\Services\Auth\AuthManager */
-        $authenticationService = $this->getServiceManager()->get(\Laminas\Authentication\AuthenticationService::class);
-        /* @var $authenticationService \Laminas\Authentication\AuthenticationService */
+        $authenticationService = $this->getServiceManager()->get(\Base\Services\Auth\AuthenticationService::class);
+        /* @var $authenticationService \Base\Services\Auth\AuthenticationService */
         $adapter = $authenticationService->getAdapter();
         /* @var $adapter \Base\Services\Auth\AuthAdapter */
         

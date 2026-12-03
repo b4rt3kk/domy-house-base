@@ -26,3 +26,11 @@
 - Regresje: `OAuthStateTest`, `CsvSafetyTest` oraz `P1SecurityTest`. Testy bez sieci i prawdziwych tokenów, uruchamiane autoloaderem MVC. CI biblioteki sprawdza składnię i metadane; pełne testy kontraktów wymagają zależności konsumenta.
 
 Domyślny adapter hasła działa także bez pakietu `laminas/laminas-crypt`. W tym wariancie Base używa natywnego bcrypt z kosztem 10 i weryfikuje zapisane hasze przez `password_verify`. Dla konsumentów ze starszym pakietem pozostają dostępne poprzednia klasa i adaptery przekazane przez `setCryptClass`. Przy wymianie zależności sprawdź logowanie starym hashem i odczyt nowego przez poprzedni obraz.
+
+Serwis tożsamości ma klucz `Base\Services\Auth\AuthenticationService::class`.
+Adapter hasła i Google zwracają `Base\Services\Auth\Result`. Przy aktualizacji
+konsumenta zmień rejestrację, jawne typy i fabrykę pomocnika widoku `identity`.
+MVC przekazuje do `IdentityStorage` istniejący kontener sesji `Laminas_Auth`.
+Pole `session` zawiera ten sam obiekt użytkownika co w poprzednim obrazie.
+API i niezależne procesy używają magazynu w pamięci. Przy zmianie biblioteki
+testuj odczyt sesji w obie strony i odrzucenie JWT po wylogowaniu.

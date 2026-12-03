@@ -3,11 +3,10 @@
 namespace Base\Services\Auth;
 
 use Base\Db\Table\AbstractModel;
-use Laminas\Authentication\Adapter\AdapterInterface;
 use Laminas\Crypt\Password\PasswordInterface;
 use Laminas\ServiceManager\ServiceManager;
 
-abstract class AbstractAuthAdapter implements AdapterInterface
+abstract class AbstractAuthAdapter
 {
     use \Base\Traits\ServiceManagerTrait;
     

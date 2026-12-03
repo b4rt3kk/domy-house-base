@@ -8,8 +8,8 @@ class RbacAssertionManager extends AbstractRbacAssertionManager
     public function assert(Rbac $rbac, $permission, $params = [])
     {
         $permissionParams = $this->getPermissionParams($permission);
-        $authenticationService = $this->getServiceManager()->get(\Laminas\Authentication\AuthenticationService::class);
-        /* @var $authenticationService \Laminas\Authentication\AuthenticationService */
+        $authenticationService = $this->getServiceManager()->get(\Base\Services\Auth\AuthenticationService::class);
+        /* @var $authenticationService \Base\Services\Auth\AuthenticationService */
         $identity = $authenticationService->getIdentity();
         
         $isGranted = false;

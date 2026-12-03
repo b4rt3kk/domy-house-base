@@ -162,8 +162,8 @@ class RbacManager extends AbstractLogic
         $idUser = null;
         
         if (empty($user)) {
-            $authenticationService = $this->getServiceManager()->get(\Laminas\Authentication\AuthenticationService::class);
-            /* @var $authenticationService \Laminas\Authentication\AuthenticationService */
+            $authenticationService = $this->getServiceManager()->get(\Base\Services\Auth\AuthenticationService::class);
+            /* @var $authenticationService \Base\Services\Auth\AuthenticationService */
             $user = $authenticationService->getIdentity();
         }
         

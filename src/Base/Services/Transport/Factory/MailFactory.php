@@ -8,7 +8,6 @@
 namespace Base\Services\Transport\Factory;
 
 use Interop\Container\ContainerInterface;
-use Laminas\Authentication\AuthenticationService;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 
 abstract class MailFactory implements FactoryInterface

@@ -183,7 +183,7 @@ abstract class AbstractModel
         $serviceManager = $this->getServiceManager();
         
         if ($serviceManager instanceof \Laminas\ServiceManager\ServiceManager) {
-            $authenticationService = $serviceManager->get(\Laminas\Authentication\AuthenticationService::class);
+            $authenticationService = $serviceManager->get(\Base\Services\Auth\AuthenticationService::class);
             
             if ($authenticationService->getIdentity()) {
                 $idUser = $authenticationService->getIdentity()->id;
@@ -502,7 +502,7 @@ abstract class AbstractModel
         $serviceManager = $this->getServiceManager();
         
         if ($serviceManager instanceof \Laminas\ServiceManager\ServiceManager) {
-            $authenticationService = $serviceManager->get(\Laminas\Authentication\AuthenticationService::class);
+            $authenticationService = $serviceManager->get(\Base\Services\Auth\AuthenticationService::class);
             
             if ($authenticationService->getIdentity()) {
                 $idUser = $authenticationService->getIdentity()->id;

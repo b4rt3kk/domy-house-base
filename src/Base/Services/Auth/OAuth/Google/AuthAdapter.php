@@ -136,7 +136,7 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
         $validState = $this->consumeState();
         if (!is_string($code) || $code === '' || !$validState) {
             $this->callEvent(self::EVENT_LOGIN_FAILED);
-            return new \Laminas\Authentication\Result(\Laminas\Authentication\Result::FAILURE, null, ['Invalid OAuth response']);
+            return new \Base\Services\Auth\Result(\Base\Services\Auth\Result::FAILURE, null, ['Invalid OAuth response']);
         }
         $client = $this->getClient();
         $token = $client->getAccessToken('authorization_code', ['code' => $code]);
@@ -160,13 +160,13 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
             if (!empty($rowUser)) {
                 if ($rowUser->{$this->getIsVirtualColumnName()}) {
                     $this->callEvent(self::EVENT_LOGIN_FAILED);
-                    return new \Laminas\Authentication\Result(\Laminas\Authentication\Result::FAILURE, null, ['Invalid credentials']);
+                    return new \Base\Services\Auth\Result(\Base\Services\Auth\Result::FAILURE, null, ['Invalid credentials']);
                 }
                 foreach ($this->getRowPostConditions() as $condition) {
                     foreach ($condition['condition'] as $column => $value) {
                         if ($rowUser->{$column} !== $value) {
                             $this->callEvent(self::EVENT_LOGIN_FAILED);
-                            return new \Laminas\Authentication\Result(\Laminas\Authentication\Result::FAILURE, null, ['Invalid credentials']);
+                            return new \Base\Services\Auth\Result(\Base\Services\Auth\Result::FAILURE, null, ['Invalid credentials']);
                         }
                     }
                 }
@@ -180,7 +180,7 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
 
                 $model->update($data, ['id' => $rowUser->id]);
 
-                $result = new \Laminas\Authentication\Result(\Laminas\Authentication\Result::SUCCESS, $rowUser, ['Authenticated successfully']);
+                $result = new \Base\Services\Auth\Result(\Base\Services\Auth\Result::SUCCESS, $rowUser, ['Authenticated successfully']);
                 $this->callEvent(self::EVENT_LOGIN_SUCCESS);
 
                 return $result;
@@ -241,7 +241,7 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
             
             $adapter->getDriver()->getConnection()->commit();
             
-            $result = new \Laminas\Authentication\Result(\Laminas\Authentication\Result::SUCCESS, $row, ['Authenticated successfully']);
+            $result = new \Base\Services\Auth\Result(\Base\Services\Auth\Result::SUCCESS, $row, ['Authenticated successfully']);
             
             $this->callEvent(self::EVENT_LOGIN_SUCCESS);
 
