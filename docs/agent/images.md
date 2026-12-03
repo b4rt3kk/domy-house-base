@@ -9,3 +9,7 @@
 - `resizeImage()` accepts an optional integer `quality` from 0 to 100 for JPEG and WebP encoders. Keep the encoder default when it is omitted, reject values outside that range, and preserve transparency for PNG/WebP output.
 
 - Upload temporary filenames commonly have no extension. `setLocation()` must tolerate a missing `pathinfo()['extension']` and derive the extension from the detected image MIME. An undefined-key warning is converted to HTTP 500 by the API error handler even for a valid image. Regression check: `php tests/image-upload.php <consumer-vendor-autoload.php>` uses generated WebP, PNG and JPEG files with and without extensions and converts unsuppressed PHP warnings to exceptions.
+
+Obrazy GD w PHP 8 są obiektami. Po zakończeniu skalowania PHP zwalnia je
+wraz z ostatnią referencją. `imagedestroy()` jest przestarzałe od PHP 8.5.
+Sprawdzaj wymiary, MIME oraz diagnostykę przy skalowaniu w docelowym PHP.

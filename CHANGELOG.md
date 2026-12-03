@@ -11,6 +11,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ### Zmieniono
 
+- Skalowanie GD zachowuje wymiary i format obrazu bez wywoływania przestarzałej funkcji imagedestroy na PHP 8.5 i 8.6 (#1186).
+
 - Zmiana niezgodna dla konsumentów Base (#1186, MAJOR przy wydaniu). Logowanie i odczyt tożsamości używają klas Base zamiast laminas-authentication. Konsument aktualizuje klucze usług, typy i pomocnik widoku, a podczas rollbacku przywraca poprzedni lockfile i obraz. Format sesji `Laminas_Auth.session` zostaje zachowany.
 
 - Wysyłka przez Symfony Mailer korzysta z istniejącego zapisu pisma i oznacza wysyłkę dopiero po przyjęciu przez transport. Dotychczasowy interfejs wysyłki Laminas pozostaje dostępny dla starszych konsumentów.

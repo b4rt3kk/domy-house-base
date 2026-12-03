@@ -37,6 +37,13 @@ foreach (['webp' => 'imagewebp', 'png' => 'imagepng', 'jpeg' => 'imagejpeg'] as 
             unlink($path);
         }
     }
+    $variant = new Base\Image();
+    $variant->setBody($body);
+    $resized = $variant->resizeImage(['target_width' => 12]);
+    $size = getimagesizefromstring($resized);
+    if ($size === false || $size[0] !== 12 || $size[1] !== 12 || $size['mime'] !== 'image/' . $format) {
+        throw new RuntimeException('Resized dimensions or MIME mismatch: ' . $format);
+    }
     echo $format . ": extensionless and named upload OK\n";
 }
 restore_error_handler();

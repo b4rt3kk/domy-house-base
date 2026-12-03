@@ -365,7 +365,6 @@ class Image
 
         $destination = \imagecreatetruecolor((int) $width, (int) $height);
         if ($destination === false) {
-            \imagedestroy($image);
             throw new \RuntimeException('Nie udało się utworzyć obrazu wynikowego');
         }
         /* @var $destination \GdImage */
@@ -396,8 +395,6 @@ class Image
         }
 
         $imageResized = ob_get_clean();
-        \imagedestroy($destination);
-        \imagedestroy($image);
 
         if (!$encoded || $imageResized === false || $imageResized === '') {
             throw new \RuntimeException('Nie udało się zakodować obrazu wynikowego');
