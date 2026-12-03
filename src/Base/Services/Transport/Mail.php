@@ -4,6 +4,10 @@ namespace Base\Services\Transport;
 
 use Laminas\Mail\Message;
 use Laminas\Mail\Transport\TransportInterface;
+use Symfony\Component\Mailer\Transport\TransportInterface as MailerTransport;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
+
 
 /**
  * Klasa do wysyłki maili. W Factory należy ustawić nazwę modelu do zapisu wysłanych wiadomości oraz metodę transportu, np. sendmail
@@ -42,7 +46,7 @@ class Mail
     const SENT_MESSAGE_OK = 'Wiadomość została wysłana';
     
     /**
-     * @var TransportInterface
+     * @var TransportInterface|MailerTransport
      */
     protected $transport;
 
@@ -73,6 +77,11 @@ class Mail
     }
 
     public function setTransport(TransportInterface $transport)
+    {
+        $this->transport = $transport;
+    }
+
+    public function setMailerTransport(MailerTransport $transport): void
     {
         $this->transport = $transport;
     }
@@ -134,36 +143,57 @@ class Mail
             $message->setFrom($defaultSender['email'], $defaultSender['name']);
         }
         
-        $recipients = null;
-        
-        foreach ($message->getTo() as $to) {
-            /* @var $to \Laminas\Mail\Address */
-            $recipients .= $to->getEmail() . ';';
-        }
-        
-        $id = $rowData[$this->getMappedColumnName('id')] ?? null;
-        
-        if (empty($id)) {
-            // pobranie adresów email nadawców
-            $messageFrom = null;
-            
-            foreach ($message->getFrom() as $from) {
-                /* @var $from \Laminas\Mail\Address */
-                $messageFrom = $from->getEmail() . ';';
+        $this->deliver($message, $rowData, function () use ($message) {
+            $recipients = [];
+            foreach ($message->getTo() as $to) {
+                $recipients[] = $to->getEmail();
             }
-            
-            // nowy wiersz wiadomości
-            $id = $this->createMailSentRow(array_merge([
-                $this->getMappedColumnName('subject') => $message->getSubject(),
-                $this->getMappedColumnName('body') => $message->getBodyText(),
-                $this->getMappedColumnName('email') => rtrim($recipients, ';'),
-                $this->getMappedColumnName('sender_email') => $messageFrom,
-            ], $rowData));
+            $sender = null;
+            foreach ($message->getFrom() as $from) {
+                $sender = $from->getEmail() . ';';
+            }
+            return [
+                'subject' => $message->getSubject(),
+                'body' => $message->getBodyText(),
+                'email' => implode(';', $recipients),
+                'sender_email' => $sender,
+            ];
+        });
+    }
+
+    /** Send through Symfony Mailer using the same archive contract as send(). */
+    public function sendEmail(Email $message, array $rowData = []): void
+    {
+        if (!$this->getTransport() instanceof MailerTransport) {
+            throw new \LogicException('Symfony Mailer transport is required');
         }
-        
-        // wysyłka maila
-        $transport->send($message);
-        
+        if (!$message->getFrom()) {
+            $default = $this->getDefaultSender();
+            $message->from(new Address($default['email'], $default['name'] ?? ''));
+        }
+        $this->deliver($message, $rowData, static function () use ($message) {
+            $senders = $message->getFrom();
+            return [
+                'subject' => $message->getSubject(),
+                'body' => $message->getBody()->bodyToString(),
+                'email' => implode(';', array_map(static fn (Address $to) => $to->getAddress(), $message->getTo())),
+                'sender_email' => end($senders)->getAddress() . ';',
+            ];
+        });
+    }
+
+    private function deliver(Message|Email $message, array $rowData, \Closure $archiveFields): void
+    {
+        $id = $rowData[$this->getMappedColumnName('id')] ?? null;
+        if (empty($id)) {
+            $fields = [];
+            foreach ($archiveFields() as $column => $value) {
+                $fields[$this->getMappedColumnName($column)] = $value;
+            }
+            $id = $this->createMailSentRow(array_merge($fields, $rowData));
+        }
+        $this->getTransport()->send($message);
+
         // update danych wiersza po wysyłce maila
         $this->updateMailSentRow($id, [
             $this->getMappedColumnName('is_sent') => '1',

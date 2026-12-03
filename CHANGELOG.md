@@ -7,6 +7,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ### Zmieniono
 
+- Wysyłka przez Symfony Mailer korzysta z istniejącego zapisu pisma i oznacza wysyłkę dopiero po przyjęciu przez transport. Dotychczasowy interfejs wysyłki Laminas pozostaje dostępny dla starszych konsumentów.
+
 - Pierwszy zapis do nowego pliku logu z włączoną rotacją działa bez ostrzeżenia PHP. Adres połączenia HTTP pochodzi nadal z REMOTE_ADDR.
 
 - Modele, słowniki i trasy mogą używać wspólnej usługi cache dostarczanej przez konsumenta. Starsze aplikacje zachowują obsługę skonfigurowanej fabryki Laminas.
