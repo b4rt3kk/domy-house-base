@@ -5,6 +5,10 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+### Bezpieczeństwo
+
+- Zapis tożsamości po udanym logowaniu przeglądarkowym wymaga nowego identyfikatora sesji. Zachowane zostają dane formularza i adres powrotu. API nadal nie zakłada sesji.
+
 ### Zmieniono
 
 - Zmiana niezgodna dla konsumentów Base (#1186, MAJOR przy wydaniu). Logowanie i odczyt tożsamości używają klas Base zamiast laminas-authentication. Konsument aktualizuje klucze usług, typy i pomocnik widoku, a podczas rollbacku przywraca poprzedni lockfile i obraz. Format sesji `Laminas_Auth.session` zostaje zachowany.

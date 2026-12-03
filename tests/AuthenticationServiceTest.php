@@ -7,6 +7,48 @@ use PHPUnit\Framework\TestCase;
 
 final class AuthenticationServiceTest extends TestCase
 {
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testBrowserLoginRenewsTheSessionBeforeWritingIdentity(): void
+    {
+        $directory = sys_get_temp_dir() . '/base-session-' . bin2hex(random_bytes(6));
+        mkdir($directory, 0700);
+        try {
+            session_start(['save_handler' => 'files', 'save_path' => $directory, 'use_cookies' => 0]);
+            $previous = session_id();
+            $_SESSION['return'] = '/admin';
+            $_SESSION['Laminas_Auth'] = new ArrayObject();
+            $storage = new \Base\Services\Auth\BrowserIdentityStorage($_SESSION['Laminas_Auth']);
+            $storage->write((object) ['id' => 7]);
+            self::assertNotSame($previous, session_id());
+            self::assertFileDoesNotExist($directory . '/sess_' . $previous);
+            self::assertSame('/admin', $_SESSION['return']);
+            self::assertSame(7, $storage->read()->id);
+        } finally {
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_destroy();
+            }
+            foreach (glob($directory . '/sess_*') as $file) {
+                unlink($file);
+            }
+            rmdir($directory);
+        }
+    }
+
+    public function testBrowserStorageRejectsIdentityWhenSessionIsInactive(): void
+    {
+        $values = new ArrayObject();
+        $storage = new \Base\Services\Auth\BrowserIdentityStorage($values);
+        try {
+            $storage->write((object) ['id' => 7]);
+            self::fail('An inactive browser session accepted an identity');
+        } catch (RuntimeException $exception) {
+            self::assertArrayNotHasKey('session', $values);
+        }
+    }
+
     public function testAuthenticationReplacesIdentityAndFailedRetryClearsOnlyIdentity(): void
     {
         $values = new ArrayObject(['session' => (object) ['id' => 1], 'other' => 'keep']);

@@ -7,7 +7,7 @@ namespace Base\Services\Auth;
 use ArrayAccess;
 use ArrayObject;
 
-final class IdentityStorage
+class IdentityStorage
 {
     private ArrayAccess $values;
 

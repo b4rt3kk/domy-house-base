@@ -32,7 +32,7 @@ abstract class AuthenticationServiceFactory implements FactoryInterface
             $sessionManager->destroy();
         }
         
-        $authStorage = new IdentityStorage(new SessionContainer('Laminas_Auth', $sessionManager));
+        $authStorage = new BrowserIdentityStorage(new SessionContainer('Laminas_Auth', $sessionManager));
         $authAdapter = new AuthAdapter();
         /* @var $authAdapter AuthAdapter */
         $authAdapter->setServiceManager($container);

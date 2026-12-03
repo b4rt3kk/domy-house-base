@@ -34,3 +34,7 @@ MVC przekazuje do `IdentityStorage` istniejący kontener sesji `Laminas_Auth`.
 Pole `session` zawiera ten sam obiekt użytkownika co w poprzednim obrazie.
 API i niezależne procesy używają magazynu w pamięci. Przy zmianie biblioteki
 testuj odczyt sesji w obie strony i odrzucenie JWT po wylogowaniu.
+
+Magazyn przeglądarkowy rotuje natywny identyfikator sesji bezpośrednio przed
+zapisem zalogowanej tożsamości. Błąd rotacji przerywa zapis. To samo dotyczy
+hasła i Google. Magazyn JWT w pamięci nie rozpoczyna sesji PHP.
