@@ -57,7 +57,8 @@ class File extends \Base\Logger\Driver\AbstractDriver
             throw new \Exception("Nazwa pliku nie może być pusta");
         }
         
-        if (!empty($maxFileSize)) {
+        clearstatcache(true, $fileDir);
+        if (!empty($maxFileSize) && is_file($fileDir)) {
             // jeśli obecny plik jest zbyt duży należy go zarchwizować i utworzyć nowy
             $fileSize = filesize($fileDir);
             
@@ -75,8 +76,7 @@ class File extends \Base\Logger\Driver\AbstractDriver
     
     protected function createLogRow($message, $messageType, $additionalData = [])
     {
-        $remoteAddress = new \Laminas\Http\PhpEnvironment\RemoteAddress();
-        $ipAddress = $remoteAddress->getIpAddress();
+        $ipAddress = $_SERVER['REMOTE_ADDR'] ?? '';
         
         $text  = date('Y-m-d H:i:s') . ' ';
         $text .= $ipAddress . ' ';
