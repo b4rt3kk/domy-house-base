@@ -65,9 +65,18 @@ final class P1SecurityTest extends TestCase
     {
         foreach ([new ArrayObject([], ArrayObject::ARRAY_AS_PROPS), new class extends Base\Db\Table\AbstractEntity {}] as $prototype) {
             $manager = $this->getMockForAbstractClass(RbacRolesManager::class);
-            $rows = new ResultSet();
-            $rows->setArrayObjectPrototype($prototype);
-            $rows->initialize([['name' => 'orders.*'], ['name' => 'a#b[0].*'], ['name' => null]]);
+            $values = [['name' => 'orders.*'], ['name' => 'a#b[0].*'], ['name' => null]];
+            if (class_exists(ResultSet::class)) {
+                $rows = new ResultSet();
+                $rows->setArrayObjectPrototype($prototype);
+                $rows->initialize($values);
+            } else {
+                $rows = new ArrayIterator(array_map(static function (array $value) use ($prototype) {
+                    $row = clone $prototype;
+                    $row->exchangeArray($value);
+                    return $row;
+                }, $values));
+            }
             $manager->method('getRolePermissionsData')->willReturn($rows);
             foreach (['orders.show', 'orders.show.own', 'a#b[0].read'] as $permission) self::assertTrue($manager->isAnyPermissionAllowed(1, $permission), $permission);
             foreach (['unrelated1.action', 'prefix.orders.show', 'ordersXshow', 'a#b0.read', '', "orders.show\n"] as $permission) self::assertFalse($manager->isAnyPermissionAllowed(1, $permission));
@@ -83,9 +92,11 @@ final class P1SecurityTest extends TestCase
         $model = $this->createMock(Base\Db\Table\AbstractModel::class);
         $entity = $this->createMock(Base\Db\Table\AbstractEntity::class);
         $entity->method('getHeadersMapping')->willReturn(['name' => ['title' => 'Nazwa']]);
-        $rows = $this->createMock(ResultSet::class);
-        $rows->method('getArrayObjectPrototype')->willReturn($entity);
-        $rows->method('toArray')->willReturn([['name' => 'Model']]);
+        $rows = new class($entity) {
+            public function __construct(private object $entity) {}
+            public function getArrayObjectPrototype(): object { return $this->entity; }
+            public function toArray(): array { return [['name' => 'Model']]; }
+        };
         $model->method('fetchAll')->willReturn($rows);
         $services = new Laminas\ServiceManager\ServiceManager(['services' => ['test-model' => $model]]);
         $generator->setServiceManager($services);

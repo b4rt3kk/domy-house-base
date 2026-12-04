@@ -18,4 +18,20 @@ final class CsvSafetyTest extends TestCase
         }
         fclose($stream);
     }
+
+    public function testStreamUsesMappedColumnsWithEmptyAndLazySources(): void
+    {
+        $csv = new Base\Services\Csv\Generator();
+        $headers = ['name'=>'Nazwa', 'price'=>'Cena'];
+        $empty = $csv->openStream($headers, []);
+        self::assertSame("Nazwa;Cena\n", stream_get_contents($empty));
+        fclose($empty);
+
+        $rows = (static function (): Generator {
+            yield ['price'=>'-12.50', 'internal'=>'hidden', 'name'=>'A;B'];
+        })();
+        $stream = $csv->openStream($headers, $rows);
+        self::assertSame("Nazwa;Cena\n\"A;B\";-12.50\n", stream_get_contents($stream));
+        fclose($stream);
+    }
 }

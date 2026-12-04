@@ -149,31 +149,44 @@ class Generator extends \Base\Logic\AbstractLogic
             $data = $this->getDataFromModel();
         }
         
-        $headers = $this->getHeaders();
-        
-        $stream = fopen("php://temp", 'w');
-        
-        fputcsv($stream, array_map([$this, 'spreadsheetCell'], $headers), $this->getSeparator(), $this->getEnclosure(), $this->getEscapeCharacter());
-        
-        foreach ($data as $row) {
-            $csvRow = [];
-            
-            foreach (array_keys($headers) as $header) {
-                $csvRow[] = $this->spreadsheetCell($row[$header]);
-            }
-            
-            fputcsv($stream, $csvRow, $this->getSeparator(), $this->getEnclosure(), $this->getEscapeCharacter());
+        $stream = $this->openStream($this->getHeaders(), $data);
+        try {
+            return stream_get_contents($stream);
+        } finally {
+            fclose($stream);
         }
-        
-        // przewinięcie na początek, żeby pobrać treść
-        rewind($stream);
-        
-        $content = stream_get_contents($stream);
-        fclose($stream);
-        
-        return $content;
     }
-    
+
+    /** Return a rewound temporary stream. The caller owns the stream. */
+    public function openStream(array $headers, iterable $rows)
+    {
+        $stream = fopen('php://temp', 'w+b');
+        if ($stream === false) throw new \RuntimeException('Cannot open CSV stream.');
+        try {
+            $this->writeRow($stream, $headers);
+            foreach ($rows as $row) {
+                $values = [];
+                foreach ($headers as $column => $_) {
+                    $values[] = $row[$column];
+                }
+                $this->writeRow($stream, $values);
+            }
+            if (!rewind($stream)) throw new \RuntimeException('Cannot rewind CSV stream.');
+            return $stream;
+        } catch (\Throwable $error) {
+            fclose($stream);
+            throw $error;
+        }
+    }
+
+    private function writeRow($stream, array $values): void
+    {
+        if (fputcsv($stream, array_map([$this, 'spreadsheetCell'], $values),
+            $this->getSeparator(), $this->getEnclosure(), $this->getEscapeCharacter()) === false) {
+            throw new \RuntimeException('Cannot write CSV row.');
+        }
+    }
+
     /** Preserve numeric values, but never let untrusted text become a formula. */
     protected function spreadsheetCell($value)
     {
