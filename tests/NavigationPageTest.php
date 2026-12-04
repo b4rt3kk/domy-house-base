@@ -30,6 +30,12 @@ final class NavigationPageTest extends TestCase
         $this->singleton->setValue(null, $this->previous);
     }
 
+    public function testExplicitlyResolvedHrefDoesNotRequireClassicMvc(): void
+    {
+        $page = new Mvc(['route'=>'routing','action'=>'additem','resolvedHref'=>'/routing/additem']);
+        self::assertSame('/routing/additem', $page->getHref());
+    }
+
     public function testBuildingAndReadingMenuDoesNotNeedMvcApplication(): void
     {
         $container = new ServiceManager();

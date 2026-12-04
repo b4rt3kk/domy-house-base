@@ -18,6 +18,7 @@ class Mvc extends \Laminas\Navigation\Page\Mvc
     protected $id;
     
     protected $url;
+    private ?string $resolvedHref = null;
     
     protected $attributesString;
     
@@ -57,8 +58,14 @@ class Mvc extends \Laminas\Navigation\Page\Mvc
         return parent::getRouter();
     }
 
+    public function setResolvedHref(?string $href): void
+    {
+        $this->resolvedHref = $href;
+    }
+
     public function getHref()
     {
+        if ($this->resolvedHref !== null) return $this->resolvedHref;
         // The parent reads its router property directly when assembling the URL.
         $this->getRouter();
         return parent::getHref();
