@@ -111,10 +111,37 @@ abstract class Paginator extends Logic\AbstractLogic implements Paginator\Pagina
     public function getColumnSelectionToken(): string
     {
         $preferences = \Base\Session\BrowserSession::current()->bag(self::getColumnPreferencesStorageName($this->getPaginatorId()));
+        return $this->preferenceToken($preferences);
+    }
+
+    private function preferenceToken(\Laminas\Stdlib\ArrayObject $preferences): string
+    {
         if (!is_string($preferences->token)) {
             $preferences->token = bin2hex(random_bytes(32));
         }
         return $preferences->token;
+    }
+
+    private function sortableHeaders(): array
+    {
+        if (!$this->getHeaders() || $this->getViewConfig()->getListPartial() !== 'base/table') {
+            return [];
+        }
+        $mapping = $this->getModel()->getEntity()->getHeadersMapping();
+        return array_values(array_filter($this->getHeaders(), static fn ($field) => !empty($mapping[$field]['sortable'])));
+    }
+
+    /** Bind the AJAX controls to this list and its actual filter namespace. */
+    public function getNavigationToken(): string
+    {
+        $preferences = \Base\Session\BrowserSession::current()->bag(self::getColumnPreferencesStorageName($this->getStorageContainerName()));
+        $preferences->navigation = [
+            'storage' => $this->getStorageContainerName(),
+            'itemsPerPage' => array_map('strval', $this->getPerPageOptions()),
+            'columnName' => $this->sortableHeaders(),
+            'sortBy' => array_map('strval', array_keys($this->getSortingOptions())),
+        ];
+        return $this->preferenceToken($preferences);
     }
 
     public function getVisibleHeaders(): array
@@ -142,14 +169,11 @@ abstract class Paginator extends Logic\AbstractLogic implements Paginator\Pagina
 
     public function getItemsPerPage()
     {
-        $container = $this->getStorageContainer();
-        $itemsPerPage = $container->itemsPerPage;
-        
-        if (empty($itemsPerPage)) {
-            $itemsPerPage = $this->itemsPerPage;
+        $saved = $this->getStorageContainer()->itemsPerPage;
+        if ((is_int($saved) || is_string($saved)) && in_array((string) $saved, array_map('strval', $this->getPerPageOptions()), true)) {
+            return (int) $saved;
         }
-        
-        return $itemsPerPage;
+        return $this->itemsPerPage;
     }
     
     public function getIsResponsive()
@@ -491,15 +515,12 @@ abstract class Paginator extends Logic\AbstractLogic implements Paginator\Pagina
      */
     public function getSortingData()
     {
-        $return = [];
-        
-        $filterData = $this->getFilterData();
-        
-        if (isset($filterData['sort'])) {
-            $return = $filterData['sort'];
+        $sort = $this->getFilterData()['sort'] ?? [];
+        if (!is_array($sort) || !$sort) {
+            return [];
         }
-        
-        return $return;
+        return array_filter(array_intersect_key($sort, array_flip($this->sortableHeaders())),
+            static fn ($direction) => in_array($direction, ['ASC','DESC'], true));
     }
     
     public function clearFilterData()

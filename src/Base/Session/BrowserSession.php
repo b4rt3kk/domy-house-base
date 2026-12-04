@@ -106,6 +106,13 @@ final class BrowserSession
         return $this->values[$name] = new ArrayObject($value, ArrayObject::ARRAY_AS_PROPS);
     }
 
+    /** Reading an unknown list preference must not allocate a new session namespace. */
+    public function existingBag(string $name): ?ArrayObject
+    {
+        $this->start();
+        return isset($this->values[$name]) ? $this->bag($name) : null;
+    }
+
     public function clear(string $name): void
     {
         $this->start();

@@ -20,7 +20,7 @@ final class PaginatorColumnsTest extends TestCase
     {
         $entity = new class extends \Base\Db\Table\AbstractEntity {};
         $entity->setHeadersMapping([
-            'name' => ['title' => 'Nazwa'],
+            'name' => ['title' => 'Nazwa', 'sortable' => true],
             'optional' => ['title' => 'Dodatkowe', 'defaultVisible' => false],
             'secret' => ['title' => 'Sekret', 'selectable' => false],
             'outside' => ['title' => 'Poza zakresem'],
@@ -56,6 +56,29 @@ final class PaginatorColumnsTest extends TestCase
         self::assertArrayNotHasKey('secret', $paginator->getColumnOptions());
         self::assertSame($paginator->getColumnSelectionToken(), $paginator->getColumnSelectionToken());
         self::assertNotSame($paginator->getColumnSelectionToken(), $this->paginator('other_list')->getColumnSelectionToken());
+    }
+
+    public function testNavigationConstraintsSurviveExistingSessionData(): void
+    {
+        $paginator = $this->paginator();
+        $session = BrowserSession::current();
+        $settings = $session->bag($paginator->getStorageContainerName());
+        $settings->itemsPerPage = '20';
+        self::assertSame(20, $paginator->getItemsPerPage());
+        $settings->itemsPerPage = '21';
+        $paginator->setItemsPerPage(5);
+        self::assertSame(5, $paginator->getItemsPerPage());
+        $settings->sort = ['name'=>'ASC', 'optional'=>'DESC', 'outside'=>'DESC'];
+        self::assertSame(['name'=>'ASC'], $paginator->getSortingData());
+        $settings->sort = ['name'=>'other'];
+        self::assertSame([], $paginator->getSortingData());
+        $paginator->setSortingOptions([1=>'Najnowsze']);
+        $token = $paginator->getNavigationToken();
+        $policy = $session->existingBag(\Base\Paginator::getColumnPreferencesStorageName('columns_test'));
+        self::assertSame($token, $policy->token);
+        self::assertSame(['name'], $policy->navigation['columnName']);
+        self::assertSame(['1'], $policy->navigation['sortBy']);
+        self::assertNull($session->existingBag('not_rendered'));
     }
 
     public function testEmptySelectionResetAndFilterIsolation(): void
