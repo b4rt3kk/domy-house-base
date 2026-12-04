@@ -19,6 +19,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ### Zmieniono
 
+- Odczyt i skalowanie JPEG, PNG i WebP korzystają z PHP i fileinfo. Konsument może usunąć Mimey. Wygenerowane obrazy i pliki bez rozszerzenia podlegają temu samemu sprawdzeniu (#1186 w MVC).
+
 - Rejestr tras dynamicznych udostępnia parametry dopasowania i składanie ścieżek dla API oraz MVC. Adapter MVC korzysta z tego samego rejestru (#1186 w MVC).
 
 - Adaptery hasła i Google mogą odczytywać konto przez wspólny interfejs `AccountReader`, z zachowaniem filtrów dostępu i dotychczasowego modelu dla obecnych konsumentów (#1186 w MVC).

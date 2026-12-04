@@ -204,12 +204,15 @@ class Image
             throw new \Exception("Dla tego pliku określono już jego lokalizację i nie można nadpisać jego treści");
         }
         
-        $contentType = $this->getMimeTypeFromBody($body);
-        
-        $this->setMimeType($contentType);
-        $this->setSize(strlen($body));
-        
         $dimensions = $this->getFileDimensionsFromBody($body);
+        if (!$dimensions || !$dimensions[0] || !$dimensions[1] || !str_starts_with($dimensions['mime'], 'image/')) {
+            throw new \Exception("Treść pliku nie jest prawidłowym obrazem");
+        }
+        $this->setMimeType($dimensions['mime']);
+        if (!$this->isFileImage($body)) {
+            throw new \Exception("Treść pliku nie jest prawidłowym obrazem");
+        }
+        $this->setSize(strlen($body));
         $metaData = $this->getMetaDataFromBody($body);
         
         // szerokość obrazu
@@ -232,10 +235,6 @@ class Image
         if (empty($this->source)) {
             // jeśli źródło jest puste oznacza  to, że źródłem jest treść pliku
             $this->setSource(self::SOURCE_FROM_BODY);
-        }
-        
-        if (!$this->isFileImage($body)) {
-            throw new \Exception("Treść pliku nie jest prawidłowym obrazem");
         }
         
         $this->body = base64_encode($body);
@@ -288,18 +287,15 @@ class Image
      */
     public function getExtensionFromMimeType()
     {
-        $mimeType = $this->getMimeType();
-        
-        $mimey = new \Mimey\MimeTypes();
-        $extension = $mimey->getExtension($mimeType);
-        
-        if (!empty($mimeType) && empty($extension)) {
-            $chunks = explode('/', $mimeType);
-            
-            $extension = $chunks[1];
+        $mime = $this->getMimeType();
+        if (!$mime) return null;
+        for ($type = 1; $type < IMAGETYPE_COUNT; ++$type) {
+            if (image_type_to_mime_type($type) === $mime) {
+                $extension = image_type_to_extension($type, false);
+                if ($extension !== false) return $extension;
+            }
         }
-        
-        return $extension;
+        return explode('/', $mime, 2)[1] ?? null;
     }
     
     /**
@@ -490,26 +486,6 @@ class Image
     }
     
     /**
-     * Pobierz typ MIME obrazu na podstawie jego treści
-     * @param string $body
-     * @return string
-     */
-    protected function getMimeTypeFromBody($body)
-    {
-        $imageInfo = @getimagesizefromstring($body);
-        if (is_array($imageInfo) && !empty($imageInfo['mime'])) {
-            return $imageInfo['mime'];
-        }
-
-        $file = fopen('php://memory', 'w+b');
-        fwrite($file, $body);
-
-        $contentType = mime_content_type($file);
-        
-        return $contentType;
-    }
-    
-    /**
      * Pobierz rozmiar obrazu (w bajtach) na podstawie jego treści
      * @param string $body
      * @return integer
@@ -526,9 +502,7 @@ class Image
      */
     protected function getFileDimensionsFromBody($body)
     {
-        $info = getimagesizefromstring($body);
-        
-        return $info;
+        return @getimagesizefromstring($body);
     }
     
     /**
@@ -587,32 +561,11 @@ class Image
      */
     protected function isFileImage($body)
     {
-        $validator = new \Laminas\Validator\File\IsImage([
-            'enableHeaderCheck' => true,
-        ]);
-        
-        // utworzenie pliku tymczasowego
-        $file = tmpfile();
-        fwrite($file, $body);
-        
-        $fileMetaData = stream_get_meta_data($file);
-        
-        // sprawdzenie poprawności
-        $isValid = $validator->isValid($fileMetaData['uri']);
-
-        // Laminas' file validator can reject a valid generated WebP when the
-        // temporary stream has no filename extension. GD's parser still
-        // verifies that the complete body contains decodable image dimensions.
-        if (!$isValid && $this->getMimeType() === 'image/webp') {
-            $dimensions = @getimagesizefromstring($body);
-            $isValid = is_array($dimensions)
-                && !empty($dimensions[0])
-                && !empty($dimensions[1])
-                && ($dimensions['mime'] ?? null) === 'image/webp';
+        $detected = (new \finfo(FILEINFO_MIME_TYPE))->buffer($body);
+        // Some fileinfo databases report GD-generated WebP as generic binary data.
+        if ($detected === 'application/octet-stream' && $this->getMimeType() === 'image/webp') {
+            return substr($body, 0, 4) === 'RIFF' && substr($body, 8, 4) === 'WEBP';
         }
-        
-        fclose($file);
-        
-        return $isValid;
+        return is_string($detected) && str_starts_with($detected, 'image/');
     }
 }
