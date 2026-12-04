@@ -11,3 +11,5 @@ konfigurację `cache`. Po zapisach podlegających unieważnianiu Base czyści
 wspólny magazyn. Nowy sterownik dobiera konsument. Odbiór obejmuje odczyt
 między MVC i API, zapis przez oba procesy, wygaśnięcie wpisu, działanie po
 czyszczeniu oraz zachowanie wyłączonego odczytu i zapisu w środowisku dev.
+
+Elementy trasy pobierają magazyn z kontenera rejestru Routes. Dopasowanie i składanie ścieżki z walidacją przez assembleMatchedPath są dostępne bez tworzenia adaptera HTTP MVC. Singleton adaptera używa parametrów bieżącego dopasowania z rejestru. Odrębne instancje adaptera zachowują własne parametry.

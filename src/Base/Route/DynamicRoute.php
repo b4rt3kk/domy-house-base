@@ -52,35 +52,7 @@ class DynamicRoute implements \Laminas\Router\Http\RouteInterface
      */
     public function assemble(array $params = [], array $options = [])
     {
-        $url = null;
-        $routes = $this->getRoutes();
-        
-        $route = $routes->assembleRoute($params, $options);
-        /* @var $route \Base\Route\Dynamic\Route */
-        
-        if (!empty($route)) {
-            // ustawienie wartości pobranych z Route
-            $assembledParams = array_merge($route->getRouteAssembledParams(), $route->getRouteParams());
-            
-            $rawRouteString = $route->getRouteStringNormalized();
-            $url = '/' . $rawRouteString;
-            
-            foreach ($assembledParams as $assembledParamName => $assembledParamValue) {
-                if (is_array($assembledParamValue)) {
-                    $strValue = $url;
-
-                    foreach ($assembledParamValue as $valueKey => $valueValue) {
-                        $strValue = str_replace('{' . $valueKey . '}', $valueValue, $strValue);
-                    }
-
-                    $assembledParamValue = $strValue;
-                }
-                
-                $url = str_replace('{' . $assembledParamName . '}', $assembledParamValue, $url);
-            }
-        }
-        
-        return $url;
+        return $this->getRoutes()->assembleMatchedPath($params, $options);
     }
 
     /**
@@ -90,6 +62,10 @@ class DynamicRoute implements \Laminas\Router\Http\RouteInterface
      */
     public function setAssembledParams(array $assembledParams): void
     {
+        if ($this === self::$instance) {
+            Dynamic\Routes::getInstance()->setMatchedParameters($assembledParams);
+            return;
+        }
         $this->assembledParams = $assembledParams;
     }
     
@@ -99,6 +75,9 @@ class DynamicRoute implements \Laminas\Router\Http\RouteInterface
      */
     public function getAssembledParams(): array
     {
+        if ($this === self::$instance) {
+            return Dynamic\Routes::getInstance()->getMatchedParameters();
+        }
         return $this->assembledParams;
     }
 

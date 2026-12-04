@@ -443,23 +443,8 @@ class Route
                 continue;
             }
             
-            if ($_SERVER['REMOTE_ADDR'] == '89.66.2.241') {
-                if ($routeString == 'dzialki-do-sprzedania/lubelskie/dzialki-na-sprzedaz_wolnica') {
-                    // @todo Odkomentować i sprawdzić na trzeźwo
-                    //diee($routeString, $routeParts[$i]->matchValues($stringParts[$i]));
-                }
-            }
             
             
-            if ($_SERVER['REMOTE_ADDR'] == '89.66.2.241') {
-                //var_dump($routeParts[$i]->matchValues($stringParts[$i]));
-                if ($stringParts[$i] == 'dzialki-na-sprzedaz_wolnica') {
-                    //diee($routeParts->matchValues($stringToTest));
-                    //diee($placeholderValues);
-                    //var_dump($this->routeString);echo '<br/>';
-                    //var_dump($stringParts[$i], $placeholderValues);echo '<br/>';
-                }
-            }
             
             if ($routeParts[$i] instanceof RoutePart) {
                 if ($routeParts[$i]->hasSpecifiedValues()) {

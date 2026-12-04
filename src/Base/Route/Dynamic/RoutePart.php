@@ -167,23 +167,6 @@ class RoutePart
         $placeholders = $this->getPlaceholdersNamesFromString();
         $storage = $this->getStorage();
         
-        if ($_SERVER['REMOTE_ADDR'] == '89.66.2.241') {
-            //diee($this->matchValues($stringToTest));
-            //diee($this->matchValues($stringToTest));
-            //diee($this->matchValues($stringToTest));
-            //diee($stringToTest, $string, $this->matchValues($stringToTest));
-            if ($stringToTest == 'dzialki-na-sprzedaz_wolnica') {
-                //$v = $this->matchValues($stringToTest);
-                //var_dump($v);echo '<br/>';
-                //diee($v, $stringToTest);
-                //diee('ok');
-                //diee($string, $placeholders, $stringToTest);
-                //var_dump($this->routeString);
-                //echo '<br/>';
-                //var_dump($stringParts[$i], $placeholderValues);
-                //echo '<br/>';
-            }
-        }
         
         if (sizeof($placeholders) > 1 && !$forceSimpleMatching) {
             $storageKey = $this->getStorageKeyName();
@@ -214,9 +197,6 @@ class RoutePart
             $return = $this->getPlaceholderValueFromString($stringToTest);
         }
         
-        if ($_SERVER['REMOTE_ADDR'] == '89.66.2.241') {
-            //diee($this->matchValues($stringToTest), $return);
-        }
         
         return $return;
     }
@@ -407,7 +387,7 @@ class RoutePart
     
     protected function getStorage()
     {
-        $services = \Base\Route\DynamicRoute::getInstance()->getServiceManager();
+        $services = Routes::getInstance()->getServiceManager();
         return $services instanceof \Laminas\ServiceManager\ServiceManager
             ? \Base\Cache\StorageProvider::get($services)
             : null;

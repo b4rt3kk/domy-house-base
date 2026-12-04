@@ -9,6 +9,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ### Bezpieczeństwo
 
+- Dopasowanie publicznej trasy zachowuje konfigurację wyświetlania błędów PHP (#1199 w MVC).
+
 - Wspólne szablony menu kodują dane linków i oddzielają atrybuty prezentacyjne od obsługi akcji. Pomocniki formatu, słowników i uprawnień działają jako obiekty wywoływalne podczas migracji renderera MVC (#1186, #1194 w MVC).
 
 - Przelewy24 weryfikuje powiadomienie osobno od konfiguracji transportu i sprawdza jego zgodność z zamówieniem. Operacje używają PSR-18 z weryfikacją TLS, ograniczeniem czasu i bez przekierowań. Diagnostyka pomija treści i nagłówki płatności (#1192, #1193 w MVC).
@@ -16,6 +18,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 - Zapis tożsamości po udanym logowaniu przeglądarkowym wymaga nowego identyfikatora sesji. Zachowane zostają dane formularza i adres powrotu. API nadal nie zakłada sesji.
 
 ### Zmieniono
+
+- Rejestr tras dynamicznych udostępnia parametry dopasowania i składanie ścieżek dla API oraz MVC. Adapter MVC korzysta z tego samego rejestru (#1186 w MVC).
 
 - Adaptery hasła i Google mogą odczytywać konto przez wspólny interfejs `AccountReader`, z zachowaniem filtrów dostępu i dotychczasowego modelu dla obecnych konsumentów (#1186 w MVC).
 

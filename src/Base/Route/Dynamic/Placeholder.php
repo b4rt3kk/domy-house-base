@@ -379,7 +379,7 @@ class Placeholder
     
     protected function getStorage()
     {
-        $services = \Base\Route\DynamicRoute::getInstance()->getServiceManager();
+        $services = Routes::getInstance()->getServiceManager();
         return $services instanceof \Laminas\ServiceManager\ServiceManager
             ? \Base\Cache\StorageProvider::get($services)
             : null;
