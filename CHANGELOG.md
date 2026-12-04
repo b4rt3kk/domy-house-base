@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Błędy komend zachowują status błędu i czas zakończenia. Harmonogram otrzymuje niezerowy kod wyjścia również po błędzie PHP (#1218 w MVC).
+
 - Formularz z opcją Google może zbudować adres autoryzacji bez odczytu konta i ładowania starego adaptera bazy (#1186 w MVC).
 
 - Komendy korzystają z sygnatury `configure(): void` wymaganej przez Symfony Console 8. Tę samą deklarację muszą mieć nadpisujące ją klasy aplikacji (#1186 w MVC).
