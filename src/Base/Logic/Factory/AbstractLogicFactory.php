@@ -2,12 +2,12 @@
 namespace Base\Logic\Factory;
 
 use Base\Logic\LogicInterface;
-use Interop\Container\ContainerInterface;
+use Psr\Container\ContainerInterface;
 use Laminas\ServiceManager\Factory\AbstractFactoryInterface;
 
 class AbstractLogicFactory implements AbstractFactoryInterface
 {
-    public function canCreate(ContainerInterface $container, $requestedName)
+    public function canCreate(ContainerInterface $container, $requestedName): bool
     {
         $return = false;
         
@@ -18,7 +18,7 @@ class AbstractLogicFactory implements AbstractFactoryInterface
         return $return;
     }
     
-    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): object
     {
         $logic = new $requestedName();
         /* @var $logic \Base\Logic\AbstractLogic */

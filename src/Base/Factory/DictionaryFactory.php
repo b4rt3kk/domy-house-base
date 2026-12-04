@@ -2,7 +2,7 @@
 
 namespace Base\Factory;
 
-use Interop\Container\ContainerInterface;
+use Psr\Container\ContainerInterface;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 
 class DictionaryFactory implements FactoryInterface
@@ -14,7 +14,7 @@ class DictionaryFactory implements FactoryInterface
      * @return \Base\Dictionary
      * @throws \Exception
      */
-    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): object
     {
         $dictionary = new $requestedName();
         /* @var $logic \Base\Dictionary */

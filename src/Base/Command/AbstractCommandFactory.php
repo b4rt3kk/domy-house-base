@@ -2,12 +2,12 @@
 
 namespace Base\Command;
 
-use Interop\Container\ContainerInterface;
+use Psr\Container\ContainerInterface;
 use Laminas\ServiceManager\Factory\AbstractFactoryInterface;
 
 class AbstractCommandFactory implements AbstractFactoryInterface
 {
-    public function canCreate(ContainerInterface $container, $requestedName)
+    public function canCreate(ContainerInterface $container, $requestedName): bool
     {
         $return = false;
 
@@ -24,7 +24,7 @@ class AbstractCommandFactory implements AbstractFactoryInterface
      * @param array $options
      * @return \Base\Command\Command
      */
-    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): object
     {
         $command = new $requestedName();
         /* @var $logic \Base\Command\Command */
