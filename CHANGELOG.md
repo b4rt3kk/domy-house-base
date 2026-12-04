@@ -13,6 +13,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ### Bezpieczeństwo
 
+- Adapter Google deleguje przypisanie identyfikatora do repozytorium GoogleAccounts. Weryfikuje roszczenia dostawcy i zachowuje token dopiero po uwierzytelnieniu (#1203 w MVC).
+
 - Dopasowanie publicznej trasy zachowuje konfigurację wyświetlania błędów PHP (#1199 w MVC).
 
 - Wspólne szablony menu kodują dane linków i oddzielają atrybuty prezentacyjne od obsługi akcji. Pomocniki formatu, słowników i uprawnień działają jako obiekty wywoływalne podczas migracji renderera MVC (#1186, #1194 w MVC).

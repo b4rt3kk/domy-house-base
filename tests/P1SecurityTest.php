@@ -38,7 +38,7 @@ final class P1SecurityTest extends TestCase
         foreach ([[true,false,true,false],[false,true,true,false],[false,false,false,false],[false,false,true,true]] as [$virtual,$locked,$active,$allowed]) {
             $model=$this->createMock(Base\Db\Table\AbstractModel::class);
             $model->method('getEntity')->willReturn($this->getMockForAbstractClass(Base\Db\Table\AbstractEntity::class));
-            $model->expects($allowed?self::once():self::never())->method('update');
+            $model->expects(self::never())->method('update');
             $adapter=new class($virtual,$locked,$active,$model) extends Base\Services\Auth\OAuth\Google\AuthAdapter {
                 public array $events=[];
                 public function __construct(private bool $virtual,private bool $locked,private bool $active,private $model) {}
@@ -46,11 +46,12 @@ final class P1SecurityTest extends TestCase
                 protected function getClient() { return new class { public function getAccessToken($grant, $options){return new \League\OAuth2\Client\Token\AccessToken(['access_token'=>'synthetic']);} }; }
                 protected function getStorageContainer() { return new stdClass(); }
                 protected function getUserInfo($client, $token) { return (object)['id'=>'google-fixture','email'=>'fixture@example.test']; }
-                protected function getUserByLoginRow($login) { return (object)['id'=>7,'is_virtual'=>$this->virtual,'is_locked'=>$this->locked,'is_active'=>$this->active]; }
+                protected function getUserByLoginRow($login) { return (object)['id'=>7,'id_oauth_provider'=>1,'oauth_uid'=>'google-fixture','is_virtual'=>$this->virtual,'is_locked'=>$this->locked,'is_active'=>$this->active]; }
                 public function getModel() { return $this->model; }
                 public function setUserRow($row) { $this->userRow=$row; }
                 public function callEvent($event) { $this->events[]=$event; }
             };
+            $adapter->setProviderId(1);
             $adapter->setCode('synthetic-code');
             $adapter->setRowPostConditions([['condition'=>['is_virtual'=>false]],['condition'=>['is_locked'=>false]],['condition'=>['is_active'=>true]]]);
             $result=$adapter->authenticate();
