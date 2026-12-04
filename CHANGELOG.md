@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Słownik modelu może korzystać z odczytu konsumenta bez TableGateway. Klucze cache rozróżniają projekcję i warunki odczytu (#1186 w MVC).
+
 - Akcje i potwierdzenia wspólnej tabeli mogą korzystać z generatora adresów i kolekcji modali bieżącej strony poza MVC (#1186 w MVC).
 
 - Formatter adresu IP koduje historyczny tekst i generuje odnośnik do geolokalizacji wyłącznie dla IPv4 i IPv6 (#1227 w MVC).

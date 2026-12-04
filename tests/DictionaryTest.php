@@ -85,6 +85,40 @@ final class DictionaryTest extends TestCase
         self::assertCount(4, array_unique($keys));
     }
 
+    public function testModelReaderCachesByPredicateAndRespectsNamedSourcePrecedence(): void
+    {
+        $dictionary = new class extends Base\Dictionary {
+            protected function getStorage() { return $this->storage; }
+            public $storage;
+        };
+        $dictionary->storage = new class {
+            private array $items = [];
+            public function hasItem($key) { return array_key_exists($key, $this->items); }
+            public function getItem($key) { return $this->items[$key]; }
+            public function addItem($key, $value) { $this->items[$key] = $value; }
+        };
+        $calls = 0;
+        $dictionary->setModelDictionaryCallable(static function ($source) use (&$calls) {
+            ++$calls;
+            return [$source->getWhere()['id'] => $source->getNameFields()[0]];
+        });
+        $dictionary->init();
+        $dictionary->setModelName('cities');
+        $dictionary->setNameFields(['name']);
+        $dictionary->setWhere(['id' => 0]);
+        self::assertSame([0 => 'name'], $dictionary->getDictionary());
+        $other = clone $dictionary;
+        $other->setWhere(['id' => 9]);
+        self::assertSame([9 => 'name'], $other->getDictionary());
+        $other->setNameFields(['code']);
+        self::assertSame([9 => 'code'], $other->getDictionary());
+        self::assertSame([0 => 'name'], $dictionary->getDictionary());
+        $other->setDictionaryName('yes_no');
+        $other->setNamedDictionaryCallable(static fn () => [0 => 'Nie']);
+        self::assertSame([0 => 'Nie'], $other->getDictionary());
+        self::assertSame(3, $calls);
+    }
+
     public function testNamedLanguagesDoNotShareValues(): void
     {
         $dictionary = $this->dictionary();

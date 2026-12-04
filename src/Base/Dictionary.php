@@ -23,6 +23,13 @@ class Dictionary extends Logic\AbstractLogic
     
     protected $namedDictionaryCallable;
     
+    private $modelDictionaryCallable;
+
+    public function setModelDictionaryCallable(callable $reader): void
+    {
+        $this->modelDictionaryCallable = $reader;
+    }
+
     protected $useCache = true;
     
     public function init()
@@ -154,6 +161,8 @@ class Dictionary extends Logic\AbstractLogic
         } else if (!empty($name)) {
             // jeśli określono parametr name to pobieranie wartości słownikowych na podstawie wstrzykniętego callable
             $return = $this->getNamedDictionary();
+        } else if ($this->modelDictionaryCallable !== null) {
+            $return = ($this->modelDictionaryCallable)($this);
         } else {
             $model = $this->getDictionaryModel();
             $idKey = $this->getIdKey();
@@ -255,7 +264,9 @@ class Dictionary extends Logic\AbstractLogic
     {
         $cacheKey = $this->getDictionaryName();
         
-        if (empty($cacheKey)) {
+        if (empty($cacheKey) && $this->modelDictionaryCallable !== null) {
+            $cacheKey = ['modelReader' => $this->getWhere()];
+        } elseif (empty($cacheKey)) {
             $select = $this->getSelect();
             // w przypadku gdy jest to słownik oparty o model 
             // klucz cache generowany jest na podstawie select stringa

@@ -25,6 +25,8 @@
 
 ## Configuration contract and cache identity
 
+- Consumers can register a model reader with `setModelDictionaryCallable()`. A cloned or reset dictionary retains the reader. It receives the configured dictionary and owns identifier validation, bound filters and the result map. Its cache key uses the configured predicate data instead of a rendered Select. Use scalar/array predicate definitions with this reader. Named sources still take precedence.
+
 - `dictionaryName` takes precedence over `modelName`. Named dictionary behavior is
   supplied by the consumer's callable; setting `idKey`, `nameFields` or `where`
   does not guarantee that its callable uses them.
