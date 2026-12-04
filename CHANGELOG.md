@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Transport poczty może zapisywać archiwum przez interfejs MailArchive konsumenta (#1186 w MVC).
+
 - Adaptery hasła i Google mogą delegować rejestrację wraz z callbackiem do transakcyjnego repozytorium kont konsumenta.
 
 - Strony nawigacji pobierają router przy składaniu adresu. Odczyt drzewa, stanu aktywnego i uprawnień jest dostępny bez uruchamiania MVC (#1186 w MVC).

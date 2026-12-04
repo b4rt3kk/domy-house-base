@@ -51,6 +51,12 @@ class Mail
     protected $transport;
 
     protected $mailSentModelName;
+    private ?MailArchive $archive = null;
+
+    public function setArchive(MailArchive $archive): void
+    {
+        $this->archive = $archive;
+    }
     
     protected $columnsMapping = [
         'id' => 'id',
@@ -190,9 +196,15 @@ class Mail
             foreach ($archiveFields() as $column => $value) {
                 $fields[$this->getMappedColumnName($column)] = $value;
             }
-            $id = $this->createMailSentRow(array_merge($fields, $rowData));
+            $fields = array_merge($fields, $rowData);
+            $id = $this->archive ? $this->archive->create($fields) : $this->createMailSentRow($fields);
         }
         $this->getTransport()->send($message);
+
+        if ($this->archive) {
+            $this->archive->markSent((int) $id, self::SENT_MESSAGE_OK);
+            return;
+        }
 
         // update danych wiersza po wysyłce maila
         $this->updateMailSentRow($id, [
