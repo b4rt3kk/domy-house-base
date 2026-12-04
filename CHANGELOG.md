@@ -5,6 +5,10 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Akcje i potwierdzenia wspólnej tabeli mogą korzystać z generatora adresów i kolekcji modali bieżącej strony poza MVC (#1186 w MVC).
+
+- Formatter adresu IP koduje historyczny tekst i generuje odnośnik do geolokalizacji wyłącznie dla IPv4 i IPv6 (#1227 w MVC).
+
 - Wspólny paginator obsługuje iterowalne encje z PDO, formularz filtra konsumenta i generowanie adresów akcji rekordu poza MVC (#1186 w MVC).
 
 - Paginator respektuje skonfigurowane rozmiary stron i sortowalne kolumny także przy odczycie starych sesji. Zapis preferencji może zweryfikować token wyrenderowanej listy (#1221 w MVC).

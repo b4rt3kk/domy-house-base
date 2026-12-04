@@ -80,8 +80,13 @@ class Format
                 $return = '<a href="' . $value . '" title="Pobierz"><i class="fas fa-download"></i></a> ' . $value;
                 break;
             case self::FORMAT_IP_GEOLOCATION:
-                if (!empty($value)) {
-                    $return = $value . ' <a href="https://ipgeolocation.io/ip-location/' . $value . '" target="_blank"><i class="fas fa-external-link-alt"></i></a>';
+                if ($value !== null && $value !== '') {
+                    $address = (string) $value;
+                    $return = htmlspecialchars($address, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+                    if (filter_var($address, FILTER_VALIDATE_IP) !== false) {
+                        $return .= ' <a href="https://ipgeolocation.io/ip-location/' . rawurlencode($address)
+                            . '" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i></a>';
+                    }
                 }
                 break;
             case self::FORMAT_IMAGE_MINIATURE:

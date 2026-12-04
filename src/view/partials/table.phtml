@@ -8,6 +8,8 @@ $headersMapping = $prototype->getHeadersMapping();
 $options = $table_options ?? [];
 $rowActions = $options['rowActions'] ?? $prototype->getRowActions();
 $defaultAction = $options['defaultAction'] ?? null;
+$rowUrl = $options['rowActionUrl'] ?? null;
+$modals = $options['actionModals'] ?? null;
 $rowDictionaries = $prototype->getDictionaries();
 $sort = isset($sort) ? $sort : [];
 $ajaxUrl = isset($ajax_url) ? $ajax_url : null;
@@ -130,8 +132,8 @@ foreach ($data as $row) {
                 ->isGranted(null, $defaultAction['route'] . '.' . $defaultAction['action']);
         if ($baseAllowed && $candidate->isAllowed() && $candidate->isShowable()) $defaultPage = $candidate;
     }
-    $defaultHref = $defaultPage ? (isset($options['defaultActionUrl'])
-        ? $options['defaultActionUrl']($defaultPage) : $defaultPage->getHref()) : null;
+    $defaultHref = $defaultPage ? (($defaultUrl = $options['defaultActionUrl'] ?? $rowUrl) !== null
+        ? $defaultUrl($defaultPage) : $defaultPage->getHref()) : null;
     echo '<tr class="' . $this->escapeHtmlAttr($rowClass) . '"' . ($defaultPage
         ? ' data-row-href="' . $this->escapeHtmlAttr($defaultHref) . '" tabindex="0" aria-label="' . $this->escapeHtmlAttr($defaultPage->getLabel()) . '"' : '') . '>';
     if ($massActions) {
@@ -181,7 +183,8 @@ foreach ($data as $row) {
         $content = $defaultPage ? '<a class="' . ($menu ? 'dropdown-item' : 'btn btn-outline-primary') . '" href="'
             . $this->escapeHtmlAttr($defaultHref) . '">' . $this->escapeHtml($defaultPage->getLabel()) . '</a>' : '';
         $content .= $this->partial($table_actions_partial, ['actions' => $rowActions, 'row' => $row,
-            'items_only' => $menu, 'default_action' => $defaultAction, 'require_base_privilege' => $menu]);
+            'items_only' => $menu, 'default_action' => $defaultAction, 'require_base_privilege' => $menu,
+            'row_action_url' => $rowUrl, 'action_modals' => $modals]);
         echo $menu ? $this->partial('base/table_actions_dropdown', ['content' => $content]) : $content;
         echo '</td>';
     }

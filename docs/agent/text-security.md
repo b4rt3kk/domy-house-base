@@ -5,3 +5,5 @@
 - Walidacja: `php tests/text-security.php <consumer-vendor-autoload.php>`; test ładuje lokalne klasy Base oraz zależności Laminas konsumenta. Po publikacji Base odśwież lock obu aplikacji PHP przed budowaniem obrazów/legacy.
 
 W menu koduj etykietę jako tekst i każdy atrybut we właściwym kontekście. `Base\Navigation\MenuLink` ogranicza cel konfigurowalnego linku do odnośnika względnego lub HTTP(S). Ze starszego fragmentu atrybutów pobiera jedynie tekst tytułu i opisów dostępności. Atrybuty Bootstrap pochodzą z konfiguracji akcji aplikacji.
+
+`FORMAT_IP_GEOLOCATION` koduje także historyczne wartości tekstowe. Tylko poprawny IPv4 lub IPv6 dostaje odnośnik, z osobno kodowanym segmentem URL. Test zachowania tekstu i struktury DOM znajduje się w `tests/FormatIpTest.php`.

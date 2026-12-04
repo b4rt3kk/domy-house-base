@@ -17,16 +17,19 @@ foreach ($actions as $action) {
         && !$this->serviceManager()->get(\Base\Services\Rbac\RbacManager::class)
             ->isGranted(null, $action['route'] . '.' . $action['action'])) continue;
     // Deduplicate the real destination before modal triggers replace it with '#'.
-    $href = $page->getHref();
+    $href = isset($row_action_url) ? $row_action_url($page) : $page->getHref();
     if (in_array($href, $showedPages, true)) continue;
     $showedPages[] = $href;
     if (!empty($action['confirmModal'])) {
         $id = uniqid('action_');
-        $this->layout()->modals = array_merge($this->layout()->modals ?? [], [
-            ['partial' => 'base/modal/confirm', 'params' => array_merge([
-                'id' => $id, 'page' => $page, 'href' => $href,
-            ], $action['confirmModal'])],
-        ]);
+        $modal = ['partial' => 'base/modal/confirm', 'params' => array_merge([
+            'id' => $id, 'page' => $page, 'href' => $href,
+        ], $action['confirmModal'])];
+        if (isset($action_modals)) {
+            $action_modals[] = $modal;
+        } else {
+            $this->layout()->modals = array_merge($this->layout()->modals ?? [], [$modal]);
+        }
         $page->setAttribute('data-bs-toggle', 'modal');
         $page->setAttribute('data-bs-target', '#' . $id);
         $href = '#';
