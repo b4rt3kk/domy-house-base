@@ -19,6 +19,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ### Zmieniono
 
+- Formularze mogą współdzielić sprawdzenie NIP, PESEL i adresu WWW bez zależności od konkretnego frameworka. Dotychczasowe walidatory zachowują kody błędów (#1186 w MVC).
+
 - Odczyt i skalowanie JPEG, PNG i WebP korzystają z PHP i fileinfo. Konsument może usunąć Mimey. Wygenerowane obrazy i pliki bez rozszerzenia podlegają temu samemu sprawdzeniu (#1186 w MVC).
 
 - Rejestr tras dynamicznych udostępnia parametry dopasowania i składanie ścieżek dla API oraz MVC. Adapter MVC korzysta z tego samego rejestru (#1186 w MVC).
