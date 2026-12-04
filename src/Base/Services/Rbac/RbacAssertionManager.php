@@ -19,11 +19,8 @@ class RbacAssertionManager extends AbstractRbacAssertionManager
                 $isGranted = true;
                 break;
             case self::MODE_OWN:
-                if (!empty($identity)) {
-                    if ($params[$this->getCreatorIdName()] == $identity->id) {
-                        $isGranted = true;
-                    }
-                }
+                $creator = $params[$this->getCreatorIdName()] ?? null;
+                $isGranted = isset($identity->id, $creator) && $creator == $identity->id;
                 break;
             default:
                 $callable = $this->getCallable($permissionParams['mode']);

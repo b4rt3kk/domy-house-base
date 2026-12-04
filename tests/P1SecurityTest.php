@@ -61,6 +61,23 @@ final class P1SecurityTest extends TestCase
         }
     }
 
+    public function testRecordAccessRequiresAModeAndOwnRequiresAKnownCreator(): void
+    {
+        $auth = $this->createMock(\Base\Services\Auth\AuthenticationService::class);
+        $auth->method('getIdentity')->willReturn((object)['id'=>7]);
+        $manager = $this->getMockBuilder(\Base\Services\Rbac\RbacAssertionManager::class)->onlyMethods(['getServiceManager'])->getMock();
+        $manager->method('getServiceManager')->willReturn(new \Laminas\ServiceManager\ServiceManager(['services'=>[
+            \Base\Services\Auth\AuthenticationService::class=>$auth,
+        ]]));
+        $rbac = new \Laminas\Permissions\Rbac\Rbac();
+        self::assertFalse($manager->assert($rbac, 'routing.editcountry', ['created_by'=>7]));
+        foreach ([[], ['created_by'=>null], ['created_by'=>8]] as $row) {
+            self::assertFalse($manager->assert($rbac, 'routing.editcountry.own', $row));
+        }
+        self::assertTrue($manager->assert($rbac, 'routing.editcountry.own', ['created_by'=>'7']));
+        self::assertTrue($manager->assert($rbac, 'routing.editcountry.all', []));
+    }
+
     public function testWildcardMatchesTheWholePermissionAndQuotesRegexCharacters(): void
     {
         foreach ([new ArrayObject([], ArrayObject::ARRAY_AS_PROPS), new class extends Base\Db\Table\AbstractEntity {}] as $prototype) {

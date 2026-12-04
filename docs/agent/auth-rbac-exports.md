@@ -13,6 +13,7 @@
   jako nazwy uprawnienia. Do `ResultSet::initialize` przekazuj tablicę tablic danych, zachowując prototyp
   encji. Encja Base nie jest Countable, a Laminas liczy pola pierwszego wiersza.
   Testuj zarówno ArrayObject, jak i rzeczywisty kontrakt AbstractEntity.
+- Uprawnienie bazowe bez trybu rekordowego nie nadaje dostępu do rekordu. Tryb `.own` wymaga danych właściciela i zalogowanego użytkownika. Identyfikator właściciela z bazy może być ciągiem cyfr.
 - CSV korzysta z `getConfiguredModel`; nie przesłaniaj publicznego `getModel`
   rodzica metodą chronioną o niezgodnej sygnaturze. Eksport zachowuje separator,
   cytowanie i możliwość podania danych lub modelu.

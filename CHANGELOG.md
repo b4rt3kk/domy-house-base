@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Sprawdzanie uprawnienia rekordowego bez trybu lub właściciela działa bez ostrzeżeń na PHP 8.6 i zachowuje odmowę dostępu (#1186 w MVC).
+
 - Walidatory identyfikatorów, URL, atrybutu i proporcji obrazu działają z Laminas Validator 2 i 3. NRB oraz AccountNumber sprawdzają tę samą sumę kontrolną rachunku i odrzucają niepoprawne typy bez błędu PHP (#1186 w MVC).
 
 - Generator CSV udostępnia strumień dla raportów PDO/PSR z dotychczasową kolejnością kolumn i ochroną komórek (#1186 w MVC). Bazowe dopasowanie uprawnień wildcard obsługuje też iterator encji PDO.
