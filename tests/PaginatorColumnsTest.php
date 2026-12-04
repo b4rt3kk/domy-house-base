@@ -6,16 +6,14 @@ require_once dirname(__DIR__) . '/src/Base/Db/Table/AbstractEntity.php';
 require_once dirname(__DIR__) . '/src/Base/Config/Paginator/ViewConfig.php';
 require_once dirname(__DIR__) . '/src/Base/Paginator.php';
 
+use Base\Session\BrowserSession;
 use PHPUnit\Framework\TestCase;
-use Laminas\Session\Container;
-use Laminas\Session\SessionManager;
-use Laminas\Session\Storage\ArrayStorage;
 
 final class PaginatorColumnsTest extends TestCase
 {
     protected function setUp(): void
     {
-        Container::setDefaultManager(new SessionManager(null, new ArrayStorage()));
+        BrowserSession::setCurrent(new BrowserSession(null));
     }
 
     private function paginator(string $id = 'columns_test'): \Base\Paginator
@@ -48,7 +46,7 @@ final class PaginatorColumnsTest extends TestCase
         $paginator = $this->paginator();
         self::assertSame(['name', 'optional'], array_keys($paginator->getColumnOptions()));
         self::assertSame(['name'], $paginator->getVisibleHeaders());
-        $container = new Container(\Base\Paginator::getColumnPreferencesStorageName('columns_test'));
+        $container = BrowserSession::current()->bag(\Base\Paginator::getColumnPreferencesStorageName('columns_test'));
         $container->selection = ['optional', 'secret', 'name', 'outside', 'optional'];
         self::assertSame(['name', 'optional'], $paginator->getVisibleHeaders());
         self::assertSame(['name'], $this->paginator('other_list')->getVisibleHeaders());
@@ -63,7 +61,7 @@ final class PaginatorColumnsTest extends TestCase
     public function testEmptySelectionResetAndFilterIsolation(): void
     {
         $paginator = $this->paginator();
-        $container = new Container(\Base\Paginator::getColumnPreferencesStorageName('columns_test'));
+        $container = BrowserSession::current()->bag(\Base\Paginator::getColumnPreferencesStorageName('columns_test'));
         $container->selection = [];
         self::assertSame(['name'], $paginator->getVisibleHeaders());
         $paginator->setFilterData(['name' => 'Dom']);

@@ -191,11 +191,11 @@ class AuthManager extends AbstractLogic
     
     /**
      * Pobierz obiekt sesji przechowujący dane managera autoryzacji
-     * @return \Laminas\Session\Container
+     * @return \Laminas\Stdlib\ArrayObject
      */
     protected function getStorageContainer()
     {
-        $container = new \Laminas\Session\Container(get_class($this));
+        $container = \Base\Session\BrowserSession::current()->bag(get_class($this));
 
         return $container;
     }

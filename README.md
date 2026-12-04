@@ -209,32 +209,7 @@ Następnie w pliku konfiguracji modułu `module.config.php` należy dodać tę f
     ]
 ```
 
-Konieczne jest również dodanie konfiguracji do obsługi sesji, z której korzysta AuthManager. Należy to zrobić w pliku `config\autoload\global.php`:
-
-```
-return [
-    /* ... */
-    // Session configuration.
-    'session_config' => [
-        // Session cookie will expire in 1 hour.
-        'cookie_lifetime' => 60*60*1,     
-        // Session data will be stored on server maximum for 30 days.
-        'gc_maxlifetime'     => 60*60*24*30, 
-    ],
-    // Session manager configuration.
-    'session_manager' => [
-        // Session validators (used for security).
-        'validators' => [
-            \Laminas\Session\Validator\RemoteAddr::class,
-            \Laminas\Session\Validator\HttpUserAgent::class,
-        ]
-    ],
-    // Session storage configuration.
-    'session_storage' => [
-        'type' => \Laminas\Session\Storage\SessionArrayStorage::class,
-    ],
-];
-```
+W MVC zarejestruj usługę `Base\Session\BrowserSession` z opcjami natywnej sesji PHP pochodzącymi z zaufanej konfiguracji środowiska. Fabryka wywołuje `BrowserSession::setCurrent($session)`, aby formularze, logowanie i paginatory korzystały z jednej instancji. Sesja startuje przy pierwszym odczycie przestrzeni danych. API używa magazynu tożsamości w pamięci.
 
 W kontrolerze wystarczy utworzyć instancję Managera i korzystać z gotowych już metod do logowania, rejestracji czy wylogowania. Należy jedynie dopisać odpowiednie formularze.
 

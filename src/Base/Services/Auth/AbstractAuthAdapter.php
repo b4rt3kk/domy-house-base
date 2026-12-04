@@ -465,13 +465,13 @@ abstract class AbstractAuthAdapter
     
     /**
      * Pobierz obiekt sesji przechowujący dane adaptera
-     * @return \Laminas\Session\Container
+     * @return \Laminas\Stdlib\ArrayObject
      */
     protected function getStorageContainer()
     {
         $containerName = $this->getStorageContainerName();
 
-        $container = new \Laminas\Session\Container($containerName);
+        $container = \Base\Session\BrowserSession::current()->bag($containerName);
 
         return $container;
     }
@@ -481,9 +481,6 @@ abstract class AbstractAuthAdapter
      */
     protected function clearStorageCondainerData()
     {
-        $container = $this->getStorageContainer();
-        $name = $container->getName();
-        
-        $container->getManager()->getStorage()->clear($name);
+        \Base\Session\BrowserSession::current()->clear($this->getStorageContainerName());
     }
 }

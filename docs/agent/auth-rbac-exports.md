@@ -38,3 +38,5 @@ testuj odczyt sesji w obie strony i odrzucenie JWT po wylogowaniu.
 Magazyn przeglądarkowy rotuje natywny identyfikator sesji bezpośrednio przed
 zapisem zalogowanej tożsamości. Błąd rotacji przerywa zapis. To samo dotyczy
 hasła i Google. Magazyn JWT w pamięci nie rozpoczyna sesji PHP.
+
+Konsument MVC rejestruje `Base\Session\BrowserSession` raz na żądanie z ustawieniami `session_config`. Nazwane obiekty `Laminas\Stdlib\ArrayObject` oraz metadane `_VALID`, `EXPIRE` i `EXPIRE_HOPS` zachowują format wcześniejszych obrazów. Formularze stosują `Base\Form\Element\Csrf`. Widoki rozpoznają ukryte pola przez `instanceof`, również dla klas potomnych. Test `BrowserSessionTest` używa tymczasowych natywnych sesji.

@@ -11,6 +11,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ### Zmieniono
 
+- Sesje przeglądarkowe, preferencje panelu, komunikaty i formularze CSRF korzystają z natywnej sesji PHP z zachowaniem formatu poprzedniego obrazu (#1186).
+
 - Skalowanie GD zachowuje wymiary i format obrazu bez wywoływania przestarzałej funkcji imagedestroy na PHP 8.5 i 8.6 (#1186).
 
 - Zmiana niezgodna dla konsumentów Base (#1186, MAJOR przy wydaniu). Logowanie i odczyt tożsamości używają klas Base zamiast laminas-authentication. Konsument aktualizuje klucze usług, typy i pomocnik widoku, a podczas rollbacku przywraca poprzedni lockfile i obraz. Format sesji `Laminas_Auth.session` zostaje zachowany.

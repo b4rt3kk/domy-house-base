@@ -110,7 +110,7 @@ abstract class Paginator extends Logic\AbstractLogic implements Paginator\Pagina
 
     public function getColumnSelectionToken(): string
     {
-        $preferences = new \Laminas\Session\Container(self::getColumnPreferencesStorageName($this->getPaginatorId()));
+        $preferences = \Base\Session\BrowserSession::current()->bag(self::getColumnPreferencesStorageName($this->getPaginatorId()));
         if (!is_string($preferences->token)) {
             $preferences->token = bin2hex(random_bytes(32));
         }
@@ -123,7 +123,7 @@ abstract class Paginator extends Logic\AbstractLogic implements Paginator\Pagina
             return $this->headers;
         }
         $columns = $this->getColumnOptions();
-        $preferences = new \Laminas\Session\Container(self::getColumnPreferencesStorageName($this->getPaginatorId()));
+        $preferences = \Base\Session\BrowserSession::current()->bag(self::getColumnPreferencesStorageName($this->getPaginatorId()));
         $selection = $preferences->selection;
         $defaults = array_keys(array_filter($columns, static fn ($column) => $column['defaultVisible']));
         // Recover old empty/stale preferences without exposing excluded columns.
@@ -504,10 +504,7 @@ abstract class Paginator extends Logic\AbstractLogic implements Paginator\Pagina
     
     public function clearFilterData()
     {
-        $container = $this->getStorageContainer();
-        $name = $container->getName();
-        
-        $container->getManager()->getStorage()->clear($name);
+        \Base\Session\BrowserSession::current()->clear($this->getStorageContainerName());
     }
     
     /**
@@ -569,13 +566,13 @@ abstract class Paginator extends Logic\AbstractLogic implements Paginator\Pagina
     
     /**
      * Pobierz obiekt sesji przechowujący dane filtra
-     * @return \Laminas\Session\Container
+     * @return \Laminas\Stdlib\ArrayObject
      */
     protected function getStorageContainer()
     {
         $containerName = $this->getStorageContainerName();
 
-        $container = new \Laminas\Session\Container($containerName);
+        $container = \Base\Session\BrowserSession::current()->bag($containerName);
         
         return $container;
     }
