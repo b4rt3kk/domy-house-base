@@ -255,6 +255,14 @@ abstract class AbstractAuthAdapter
 
     public function setUserRow($userRow)
     {
+        if ($this->accountReader !== null) {
+            $this->userRow = $this->accountReader->byId((int) $userRow->id);
+            if ($this->userRow === null) {
+                throw new \RuntimeException('Account no longer available');
+            }
+            return;
+        }
+
         $model = $this->getModel();
         $primaryKey = $model->getPrimaryKey();
 
@@ -425,8 +433,26 @@ abstract class AbstractAuthAdapter
     
     abstract public function logout();
     
+    protected ?AccountReader $accountReader = null;
+
+    // AuthManager copies adapter properties when building the Google adapter.
+    public function setAccountReader(?AccountReader $reader): void
+    {
+        $this->accountReader = $reader;
+    }
+
+    public function getAccountReader(): ?AccountReader
+    {
+        return $this->accountReader;
+    }
+
     protected function getUserByLoginRow($login)
     {
+        if ($this->accountReader !== null) {
+            return is_string($login)
+                ? $this->accountReader->byLogin($login, $this->getLoginColumnName(), $this->getRowPreConditions())
+                : null;
+        }
         $model = $this->getModel();
         
         if (!$model instanceof AbstractModel) {
@@ -447,6 +473,9 @@ abstract class AbstractAuthAdapter
     
     protected function getUserByIdRow($id)
     {
+        if ($this->accountReader !== null) {
+            return $this->accountReader->byId((int) $id);
+        }
         $model = $this->getModel();
         
         if (!$model instanceof AbstractModel) {

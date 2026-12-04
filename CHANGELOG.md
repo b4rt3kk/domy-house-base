@@ -15,6 +15,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ### Zmieniono
 
+- Adaptery hasła i Google mogą odczytywać konto przez wspólny interfejs `AccountReader`, z zachowaniem filtrów dostępu i dotychczasowego modelu dla obecnych konsumentów (#1186 w MVC).
+
 - Fabryki przyjmują kontener PSR-11 i deklarują typ tworzonego obiektu. Przy aktualizacji konsumenta dostosuj również fabryki potomne do sygnatur ServiceManager 3 i 4 (#1186, MAJOR).
 
 - Sesje przeglądarkowe, preferencje panelu, komunikaty i formularze CSRF korzystają z natywnej sesji PHP z zachowaniem formatu poprzedniego obrazu (#1186).

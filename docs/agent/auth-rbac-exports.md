@@ -40,3 +40,5 @@ zapisem zalogowanej tożsamości. Błąd rotacji przerywa zapis. To samo dotyczy
 hasła i Google. Magazyn JWT w pamięci nie rozpoczyna sesji PHP.
 
 Konsument MVC rejestruje `Base\Session\BrowserSession` raz na żądanie z ustawieniami `session_config`. Nazwane obiekty `Laminas\Stdlib\ArrayObject` oraz metadane `_VALID`, `EXPIRE` i `EXPIRE_HOPS` zachowują format wcześniejszych obrazów. Formularze stosują `Base\Form\Element\Csrf`. Widoki rozpoznają ukryte pola przez `instanceof`, również dla klas potomnych. Test `BrowserSessionTest` używa tymczasowych natywnych sesji.
+
+Konsument może ustawić `AccountReader` po skonfigurowaniu modelu. Odczyt po loginie musi stosować wskazaną kolumnę i wszystkie przekazane warunki lub odmówić. Odczyt po ID zwraca dotychczasową klasę encji konta, również po rejestracji. Hasło i Google współdzielą czytnik przez kopiowanie właściwości adaptera. Sprawdzaj oddzielnie warunki po odczycie (konto techniczne, aktywność, blokada), rejestrację i format tożsamości w sesji.
