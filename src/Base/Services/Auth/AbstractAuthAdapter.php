@@ -433,6 +433,31 @@ abstract class AbstractAuthAdapter
     
     abstract public function logout();
     
+    protected function persistRegistration(array $data): object
+    {
+        $registered = function (object $row): void {
+            $this->setUserRow($row);
+            $this->callEvent(self::EVENT_REGISTER_SUCCESS);
+        };
+        if ($this->accountReader instanceof AccountWriter) {
+            return $this->accountReader->register($data, $registered);
+        }
+        $model = $this->getModel();
+        $entity = $model->getEntity();
+        $entity->exchangeArray($data);
+        $connection = $this->getServiceManager()->get('main')->getDriver()->getConnection();
+        $connection->beginTransaction();
+        try {
+            $row = $this->getUserByIdRow($model->createRow($entity));
+            $registered($row);
+            $connection->commit();
+            return $row;
+        } catch (\Throwable $error) {
+            $connection->rollback();
+            throw $error;
+        }
+    }
+
     protected ?AccountReader $accountReader = null;
 
     // AuthManager copies adapter properties when building the Google adapter.

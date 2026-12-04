@@ -154,8 +154,6 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
 
             $rowUser = $this->getUserByLoginRow($userInfo->email);
 
-            $model = $this->getModel();
-            $table = $model->getEntity();
 
             if (!empty($rowUser)) {
                 if ($rowUser->{$this->getIsVirtualColumnName()}) {
@@ -178,7 +176,7 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
                     $this->getUidColumnName() => $userInfo->id,
                 ];
 
-                $model->update($data, ['id' => $rowUser->id]);
+                $this->getModel()->update($data, ['id' => $rowUser->id]);
 
                 $result = new \Base\Services\Auth\Result(\Base\Services\Auth\Result::SUCCESS, $rowUser, ['Authenticated successfully']);
                 $this->callEvent(self::EVENT_LOGIN_SUCCESS);
@@ -211,45 +209,16 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
             throw new \Exception('User already exists');
         }
         
-        $remoteAddress = new \Laminas\Http\PhpEnvironment\RemoteAddress();
-        
-        $model = $this->getModel();
-        $table = $model->getEntity();
-        
         $data = array_merge($this->getAdditionalData(), [
             $loginColumn => $login,
             $this->getProviderColumnName() => $this->getProviderId(),
             $this->getUidColumnName() => $this->getUid(),
-            'register_ip_address' => $remoteAddress->getIpAddress(),
+            'register_ip_address' => $_SERVER['REMOTE_ADDR'] ?? null,
         ]);
         
-        $table->exchangeArray($data);
-        
-        $adapter = $this->getServiceManager()->get('main');
-        /* @var $adapter \Laminas\Db\Adapter\Adapter */
-
-        $adapter->getDriver()->getConnection()->beginTransaction();
-        
-        try {
-            $id = $model->createRow($table);
-
-            $row = $this->getUserByIdRow($id);
-
-            $this->setUserRow($row);
-
-            $this->callEvent(self::EVENT_REGISTER_SUCCESS);
-            
-            $adapter->getDriver()->getConnection()->commit();
-            
-            $result = new \Base\Services\Auth\Result(\Base\Services\Auth\Result::SUCCESS, $row, ['Authenticated successfully']);
-            
-            $this->callEvent(self::EVENT_LOGIN_SUCCESS);
-
-            return $result;
-        } catch (\Exception $e) {
-            $adapter->getDriver()->getConnection()->rollback();
-            throw $e;
-        }
+        $row = $this->persistRegistration($data);
+        $this->callEvent(self::EVENT_LOGIN_SUCCESS);
+        return new \Base\Services\Auth\Result(\Base\Services\Auth\Result::SUCCESS, $row, ['Authenticated successfully']);
     }
     
     public function logout()

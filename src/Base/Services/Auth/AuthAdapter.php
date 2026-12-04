@@ -84,35 +84,12 @@ class AuthAdapter extends AbstractAuthAdapter
             throw new \Exception('User already exists');
         }
         
-        $model = $this->getModel();
-        $table = $model->getEntity();
-        
         $data = array_merge($this->getAdditionalData(), [
             $loginColumn => $login,
             $passwordColumn => $password,
         ]);
         
-        $table->exchangeArray($data);
-        
-        $adapter = $this->getServiceManager()->get('main');
-        /* @var $adapter \Laminas\Db\Adapter\Adapter */
-
-        $adapter->getDriver()->getConnection()->beginTransaction();
-        
-        try {
-            $id = $model->createRow($table);
-
-            $row = $this->getUserByIdRow($id);
-
-            $this->setUserRow($row);
-
-            $this->callEvent(self::EVENT_REGISTER_SUCCESS);
-            
-            $adapter->getDriver()->getConnection()->commit();
-        } catch (\Exception $e) {
-            $adapter->getDriver()->getConnection()->rollback();
-            throw $e;
-        }
+        $this->persistRegistration($data);
     }
     
     public function logout()
