@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Komendy korzystają z sygnatury `configure(): void` wymaganej przez Symfony Console 8. Tę samą deklarację muszą mieć nadpisujące ją klasy aplikacji (#1186 w MVC).
+
 - Transport poczty może zapisywać archiwum przez interfejs MailArchive konsumenta (#1186 w MVC).
 
 - Adaptery hasła i Google mogą delegować rejestrację wraz z callbackiem do transakcyjnego repozytorium kont konsumenta.

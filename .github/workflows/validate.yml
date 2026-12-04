@@ -22,6 +22,10 @@ jobs:
           tools: composer:v2
           coverage: none
       - run: composer validate --no-check-publish
+      - name: Load the command base with its resolved Console dependency
+        run: |
+          composer install --no-interaction --no-progress --no-scripts
+          php -r 'require "vendor/autoload.php"; exit(class_exists(\Base\Command\Command::class) ? 0 : 1);'
       - name: Validate PHP source and regression syntax
         shell: bash
         run: |

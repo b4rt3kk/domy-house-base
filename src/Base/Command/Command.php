@@ -121,7 +121,7 @@ abstract class Command extends \Symfony\Component\Console\Command\Command implem
         $this->isTestMode = $isTestMode;
     }
     
-    protected function configure()
+    protected function configure(): void
     {
         $this->addOption('no-output', null, \Symfony\Component\Console\Input\InputOption::VALUE_OPTIONAL, "Turn off all output data", false);
     }
