@@ -58,6 +58,25 @@ final class PaginatorColumnsTest extends TestCase
         self::assertNotSame($paginator->getColumnSelectionToken(), $this->paginator('other_list')->getColumnSelectionToken());
     }
 
+    public function testEntityMetadataWorksWithoutATableGateway(): void
+    {
+        $paginator = new class extends \Base\Paginator {
+            protected $headers = ['name','private'];
+            public function getRowPrototype(): \Base\Db\Table\AbstractEntity
+            {
+                $entity = new class extends \Base\Db\Table\AbstractEntity {};
+                $entity->setHeadersMapping(['name'=>['title'=>'Nazwa','sortable'=>true],
+                    'private'=>['title'=>'Prywatne','selectable'=>false]]);
+                return $entity;
+            }
+        };
+        $paginator->setPaginatorId('native_rows');
+        self::assertSame(['name'], $paginator->getVisibleHeaders());
+        $paginator->getNavigationToken();
+        $paginator->setFilterData(['sort'=>['name'=>'DESC','private'=>'ASC']]);
+        self::assertSame(['name'=>'DESC'], $paginator->getSortingData());
+    }
+
     public function testNavigationConstraintsSurviveExistingSessionData(): void
     {
         $paginator = $this->paginator();

@@ -95,12 +95,17 @@ abstract class Paginator extends Logic\AbstractLogic implements Paginator\Pagina
         return $this->headers;
     }
 
+    public function getRowPrototype(): Db\Table\AbstractEntity
+    {
+        return $this->getModel()->getEntity();
+    }
+
     public function getColumnOptions(): array
     {
         if (!$this->headers || $this->getViewConfig()->getListPartial() !== 'base/table') {
             return [];
         }
-        return $this->getModel()->getEntity()->getPaginatorColumns($this->headers);
+        return $this->getRowPrototype()->getPaginatorColumns($this->headers);
     }
 
     public static function getColumnPreferencesStorageName(string $paginatorId): string
@@ -127,7 +132,7 @@ abstract class Paginator extends Logic\AbstractLogic implements Paginator\Pagina
         if (!$this->getHeaders() || $this->getViewConfig()->getListPartial() !== 'base/table') {
             return [];
         }
-        $mapping = $this->getModel()->getEntity()->getHeadersMapping();
+        $mapping = $this->getRowPrototype()->getHeadersMapping();
         return array_values(array_filter($this->getHeaders(), static fn ($field) => !empty($mapping[$field]['sortable'])));
     }
 

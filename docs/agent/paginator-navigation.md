@@ -35,3 +35,5 @@ Wspólne tabele mają pod nawigacją zwinięty accordion Bootstrap „Zaawansowa
 Nagłówki `base/table` oraz wartości z formatami daty, daty/czasu (także intl) i czasu pozostałego mają `text-nowrap`. Szerokie tabele przewijają się poziomo; nie rozdzielaj ikony sortowania od tytułu.
 
 Renderowane kontrolki rozmiaru i sortowania przekazują `navigationToken` oraz identyfikator listy. Token wiąże operację z sesją, skonfigurowanymi opcjami i przestrzenią filtra wybraną przez serwer. Odczyt starych sesji ponownie sprawdza rozmiar i kolumny.
+
+Listy oparte na PDO mogą nadpisać `getRowPrototype()` i przekazać iterowalne encje do `base/table`. Ten sam prototyp wyznacza kolumny oraz dozwolone sortowanie. Starszy ResultSet zachowuje własny prototyp. Przy renderowaniu poza MVC konsument może przekazać zaufany generator `tableOptions.defaultActionUrl` dla uprawnionego rekordu. Własny partial filtra może przekazać wyrenderowany formularz jako `filterContent`, identyfikator oraz stan błędów i aktywności do wspólnego akordeonu `base/paginator_filter`.

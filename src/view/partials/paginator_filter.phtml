@@ -1,28 +1,29 @@
 <?php
 /* @var $form \Base\Form\AbstractForm */
-$id = 'paginator_filter_' . str_replace('\\', '_', get_class($form));
-/* @var $paginator \Base\Paginator */
-$filterData = $paginator->getFilterData();
-?>
-<?php if ($form instanceof Base\Form\AbstractForm) : ?>
-<?php 
-$isFilteringActive = false;
-// Rendering must not validate a fresh GET (in particular its missing POST CSRF).
-$hasFilterErrors = !empty($form->getMessages());
+if (!isset($filterContent)) {
+    $id = 'paginator_filter_' . str_replace('\\', '_', get_class($form));
+    /* @var $paginator \Base\Paginator */
+    $filterData = $paginator->getFilterData();
+    if (!($form instanceof Base\Form\AbstractForm)) return;
+    $isFilteringActive = false;
+    // Rendering must not validate a fresh GET (in particular its missing POST CSRF).
+    $hasFilterErrors = !empty($form->getMessages());
 
-$formElements = $form->getElements();
+    $formElements = $form->getElements();
 
-// sprawdzenie czy klucz tablicy filter data jest tożsamy z nazwą elementu z elementów formularza filtra paginatora
-foreach ($formElements as $element) {
-    /* @var $element \Laminas\Form\Element */
-    if (!($element instanceof \Laminas\Form\Element\Hidden)
-        && !($element instanceof \Laminas\Form\Element\Csrf)
-        && !($element instanceof \Laminas\Form\Element\Button)
-        && !($element instanceof \Laminas\Form\Element\Submit)
-        && array_key_exists($element->getName(), $filterData)
-        && !in_array($filterData[$element->getName()], ['', null, []], true)) {
-        $isFilteringActive = true;
+    // sprawdzenie czy klucz tablicy filter data jest tożsamy z nazwą elementu z elementów formularza filtra paginatora
+    foreach ($formElements as $element) {
+        /* @var $element \Laminas\Form\Element */
+        if (!($element instanceof \Laminas\Form\Element\Hidden)
+            && !($element instanceof \Laminas\Form\Element\Csrf)
+            && !($element instanceof \Laminas\Form\Element\Button)
+            && !($element instanceof \Laminas\Form\Element\Submit)
+            && array_key_exists($element->getName(), $filterData)
+            && !in_array($filterData[$element->getName()], ['', null, []], true)) {
+            $isFilteringActive = true;
+        }
     }
+    $filterContent = $this->partial('base/form', ['form' => $form]);
 }
 ?>
 <div class="accordion">
@@ -34,9 +35,8 @@ foreach ($formElements as $element) {
     </h2>
     <div id="<?php echo $id; ?>" class="accordion-collapse collapse <?php echo $hasFilterErrors ? "show" : ""; ?>">
       <div class="accordion-body">
-        <?php echo $this->partial('base/form', ['form' => $form]); ?>
+        <?= $filterContent ?>
       </div>
     </div>
   </div>
 </div>
-<?php endif; ?>

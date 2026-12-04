@@ -1,6 +1,6 @@
 <?php
-/* @var $data \Laminas\Db\ResultSet\ResultSet */
-$prototype = $data->getArrayObjectPrototype();
+$prototype = is_object($data) && method_exists($data, 'getArrayObjectPrototype')
+    ? $data->getArrayObjectPrototype() : $paginator->getRowPrototype();
 /* @var $prototype \Base\Db\Table\AbstractEntity */
 
 $index = isset($index) ? $index : 1;
@@ -130,8 +130,10 @@ foreach ($data as $row) {
                 ->isGranted(null, $defaultAction['route'] . '.' . $defaultAction['action']);
         if ($baseAllowed && $candidate->isAllowed() && $candidate->isShowable()) $defaultPage = $candidate;
     }
+    $defaultHref = $defaultPage ? (isset($options['defaultActionUrl'])
+        ? $options['defaultActionUrl']($defaultPage) : $defaultPage->getHref()) : null;
     echo '<tr class="' . $this->escapeHtmlAttr($rowClass) . '"' . ($defaultPage
-        ? ' data-row-href="' . $this->escapeHtmlAttr($defaultPage->getHref()) . '" tabindex="0" aria-label="' . $this->escapeHtmlAttr($defaultPage->getLabel()) . '"' : '') . '>';
+        ? ' data-row-href="' . $this->escapeHtmlAttr($defaultHref) . '" tabindex="0" aria-label="' . $this->escapeHtmlAttr($defaultPage->getLabel()) . '"' : '') . '>';
     if ($massActions) {
         $allowed = array_keys(array_filter($massActions, static fn ($action) => $massAllowed($row, $action)));
         echo '<td hidden data-mass-cell class="base-mass-cell text-center align-middle"><label class="base-mass-choice"><input type="checkbox" class="form-check-input" data-mass-row value="'
@@ -177,7 +179,7 @@ foreach ($data as $row) {
         echo '<td class="text-nowrap" data-row-actions>';
         $menu = ($options['actionsPresentation'] ?? null) === 'dropdown';
         $content = $defaultPage ? '<a class="' . ($menu ? 'dropdown-item' : 'btn btn-outline-primary') . '" href="'
-            . $this->escapeHtmlAttr($defaultPage->getHref()) . '">' . $this->escapeHtml($defaultPage->getLabel()) . '</a>' : '';
+            . $this->escapeHtmlAttr($defaultHref) . '">' . $this->escapeHtml($defaultPage->getLabel()) . '</a>' : '';
         $content .= $this->partial($table_actions_partial, ['actions' => $rowActions, 'row' => $row,
             'items_only' => $menu, 'default_action' => $defaultAction, 'require_base_privilege' => $menu]);
         echo $menu ? $this->partial('base/table_actions_dropdown', ['content' => $content]) : $content;

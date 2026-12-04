@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Wspólny paginator obsługuje iterowalne encje z PDO, formularz filtra konsumenta i generowanie adresów akcji rekordu poza MVC (#1186 w MVC).
+
 - Paginator respektuje skonfigurowane rozmiary stron i sortowalne kolumny także przy odczycie starych sesji. Zapis preferencji może zweryfikować token wyrenderowanej listy (#1221 w MVC).
 
 - Błędy komend zachowują status błędu i czas zakończenia. Harmonogram otrzymuje niezerowy kod wyjścia również po błędzie PHP (#1218 w MVC).

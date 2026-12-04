@@ -16,7 +16,7 @@ if ($paginator instanceof \Base\Paginator) {
     
     $form = $paginator->getFilterForm();
 
-    if ($form instanceof \Base\Form\AbstractForm && $viewConfig->getShowFilter()) {
+    if ($form !== null && $viewConfig->getShowFilter()) {
         echo '<div class="paginator-filter mb-4">';
         echo $this->partial($viewConfig->getFilterPartial(), ['form' => $form, 'paginator' => $paginator]);
         echo '</div>';
