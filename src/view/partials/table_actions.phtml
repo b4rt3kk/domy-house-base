@@ -33,8 +33,6 @@ foreach ($actions as $action) {
     }
     $class = !empty($items_only) ? 'dropdown-item' : ($page->getClass() ?: 'btn btn-outline-primary');
     echo '<a href="' . $this->escapeHtmlAttr($href) . '" class="' . $this->escapeHtmlAttr($class) . '"';
-    foreach ($page->getAttributes() as $name => $value) {
-        echo ' ' . $this->escapeHtmlAttr($name) . '="' . $this->escapeHtmlAttr($value) . '"';
-    }
+    echo ' ' . $page->getAttributesAsString();
     echo '>' . $this->escapeHtml($page->getLabel()) . '</a>' . (!empty($items_only) ? '' : '&nbsp;');
 }

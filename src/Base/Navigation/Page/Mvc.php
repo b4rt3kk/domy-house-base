@@ -86,14 +86,15 @@ class Mvc extends \Laminas\Navigation\Page\Mvc
      */
     public function getAttributesAsString()
     {
-        $return = null;
-        $attributes = $this->getAttributes();
-        
-        foreach ($attributes as $name => $value) {
-            $return .= $name . '="' . $value . '" ';
+        $attributes = [];
+        foreach ($this->getAttributes() as $name => $value) {
+            if (in_array($name, ['title', 'role', 'target', 'rel', 'data-bs-toggle', 'data-bs-target'], true)
+                || preg_match('/^aria-[a-z][a-z-]*$/D', $name)) {
+                $attributes[] = $name . '="' . htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"';
+            }
         }
-        
-        return $return;
+
+        return implode(' ', $attributes);
     }
 
     public function setAttributes($attributes)

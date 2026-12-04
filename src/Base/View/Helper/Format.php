@@ -1,7 +1,7 @@
 <?php
 namespace Base\View\Helper;
 
-class Format extends \Laminas\View\Helper\AbstractHelper
+class Format
 {
     const FORMAT_DATE_TIME = 'date_time';
     const FORMAT_DATE = 'date';
@@ -20,6 +20,11 @@ class Format extends \Laminas\View\Helper\AbstractHelper
     const FORMAT_DATE_INTL = 'format_date_intl';
     const FORMAT_DATE_TIME_INTL = 'format_date_time_intl';
     
+    public function __invoke(): self
+    {
+        return $this;
+    }
+
     public function format($format, $value, $params = [])
     {
         $return = null;

@@ -1,10 +1,15 @@
 <?php
 namespace Base\View\Helper;
 
-class ServiceManager extends \Laminas\View\Helper\AbstractHelper
+class ServiceManager
 {
     use \Base\Traits\ServiceManagerTrait;
     
+    public function __invoke(): self
+    {
+        return $this;
+    }
+
     public function get($name)
     {
         $serviceManager = $this->getServiceManager();
