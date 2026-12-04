@@ -8,7 +8,7 @@ class Url extends AbstractValidator
 {
     public const INVALID_URL = 'invalidUrl';
 
-    protected $messageTemplates = [
+    protected array $messageTemplates = [
         self::INVALID_URL => "Nieprawidłowy adres URL",
     ];
 
@@ -19,6 +19,7 @@ class Url extends AbstractValidator
 
     public function __construct($options = null)
     {
+        $options = $options instanceof \Traversable ? iterator_to_array($options) : (array) $options;
         parent::__construct($options);
 
         if (isset($options['requireScheme'])) {
@@ -26,7 +27,7 @@ class Url extends AbstractValidator
         }
     }
 
-    public function isValid($value)
+    public function isValid($value): bool
     {
         $this->setValue($value);
 

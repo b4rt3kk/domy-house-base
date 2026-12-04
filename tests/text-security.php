@@ -19,6 +19,14 @@ foreach ([false, true] as $required) {
     }
 }
 if (!(new Base\Validator\Url())->isValid('example.com')) throw new RuntimeException('Bare domain rejected.');
+$attribute = new Base\Validator\HtmlAttribute('"');
+if ($attribute->isValid('test"') || !$attribute->getMessages() || !$attribute->isValid('test')) {
+    throw new RuntimeException('Invalid HTML attribute validation.');
+}
+$ratio = new Base\Validator\File\ImageAspectRatio(new ArrayIterator(['ratio'=>'16:9']));
+if ($ratio->getExpectedLabel() !== '16:9' || $ratio->isValid([]) || !$ratio->getMessages()) {
+    throw new RuntimeException('Invalid aspect ratio options or missing image accepted.');
+}
 $format = new Base\View\Helper\Format();
 foreach (['<svg onload=alert(1)>', '" onmouseover="alert(1)', '&lt;img src=x onerror=alert(1)&gt;', str_repeat('a', 195) . '<script>alert(1)</script>'] as $text) {
     $html = $format->format(Base\View\Helper\Format::FORMAT_TRUNCATE, $text);

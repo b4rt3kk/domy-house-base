@@ -8,13 +8,13 @@ class Nip extends \Laminas\Validator\AbstractValidator
     public const INVALID_NIP_LENGTH = 'invalidNipLength';
     public const INVALID_NIP_CHARACTERS = 'invalidNipCharacters';
 
-    protected $messageTemplates = [
+    protected array $messageTemplates = [
         self::INVALID_NIP => "Numer NIP jest nieprawidłowy",
         self::INVALID_NIP_LENGTH => "Numer NIP musi składać się dokładnie z 10 cyfr",
         self::INVALID_NIP_CHARACTERS => "Numer NIP może zawierać jedynie cyfry",
     ];
 
-    public function isValid($value)
+    public function isValid($value): bool
     {
         $this->setValue($value);
         if (!is_string($value)) {

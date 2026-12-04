@@ -8,7 +8,7 @@ class Pesel extends \Laminas\Validator\AbstractValidator
     public const INVALID_PESEL_LENGTH = 'invalidPeselLength';
     public const INVALID_PESEL_CHARACTERS = 'invalidPeselCharacters';
 
-    protected $messageTemplates = [
+    protected array $messageTemplates = [
         self::INVALID_PESEL => "Numer PESEL jest nieprawidłowy",
         self::INVALID_PESEL_LENGTH => "Numer PESEL musi składać się dokładnie z 11 cyfr",
         self::INVALID_PESEL_CHARACTERS => "Numer PESEL może zawierać jedynie cyfry",
@@ -16,7 +16,7 @@ class Pesel extends \Laminas\Validator\AbstractValidator
     
     protected $weights = PolishIdentifier::PESEL_WEIGHTS;
 
-    public function isValid($value)
+    public function isValid($value): bool
     {
         $this->setValue($value);
         if (!is_string($value)) {
