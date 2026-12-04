@@ -149,8 +149,9 @@ foreach ($data as $row) {
         $value = $row->{$header};
         $class = null;
         
-        if (!empty($dictionaries[$header][$row->{$header}])) {
-            $value = $dictionaries[$header][$row->{$header}];
+        $dictionaryKey = $value ?? '';
+        if (!empty($dictionaries[$header][$dictionaryKey])) {
+            $value = $dictionaries[$header][$dictionaryKey];
         }
         
         if (!$cellPartial && !empty($headersMapping[$header]['format'])) {

@@ -51,6 +51,6 @@ class Dictionary
             $dictionaryValues = $dictionary->getDictionary();
         }
 
-        return $dictionaryValues[$value] ?? $value;
+        return $dictionaryValues[$value ?? ''] ?? $value;
     }
 }

@@ -47,3 +47,5 @@
 - Regression coverage must retain different keys and
   labels on the same filtered model, separators, named languages, predicates,
   zero keys, and caller isolation. Keep SQL rendering platform-aware.
+
+Nullable reference values in table, detail and helper lookups use the historical empty-string key explicitly. PHP 8.6 reports a deprecation for implicit NULL array offsets even inside `empty()`. Exercise actual rendering with an unset reference in at least one row.

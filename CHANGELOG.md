@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Tabela i podgląd rozpoznają pustą referencję słownikową bez ostrzeżenia PHP 8.6. Zachowują historyczne odwzorowanie pustego klucza (#1186 w MVC).
+
 - Słownik modelu może korzystać z odczytu konsumenta bez TableGateway. Klucze cache rozróżniają projekcję i warunki odczytu (#1186 w MVC).
 
 - Akcje i potwierdzenia wspólnej tabeli mogą korzystać z generatora adresów i kolekcji modali bieżącej strony poza MVC (#1186 w MVC).

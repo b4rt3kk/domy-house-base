@@ -74,8 +74,9 @@ foreach ($headers as $header) {
     $value = $row->{$header};
 
     // pobranie wartości ze słownika
-    if (!empty($dictionaries[$header][$row->{$header}])) {
-        $value = $dictionaries[$header][$row->{$header}];
+    $dictionaryKey = $value ?? '';
+    if (!empty($dictionaries[$header][$dictionaryKey])) {
+        $value = $dictionaries[$header][$dictionaryKey];
     }
     
     if (!empty($escape_values)) $value = $this->escapeHtml((string) $value);
