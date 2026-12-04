@@ -7,6 +7,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ### Bezpieczeństwo
 
+- Przelewy24 weryfikuje powiadomienie osobno od konfiguracji transportu i sprawdza jego zgodność z zamówieniem. Operacje używają PSR-18 z weryfikacją TLS, ograniczeniem czasu i bez przekierowań. Diagnostyka pomija treści i nagłówki płatności (#1192, #1193 w MVC).
+
 - Zapis tożsamości po udanym logowaniu przeglądarkowym wymaga nowego identyfikatora sesji. Zachowane zostają dane formularza i adres powrotu. API nadal nie zakłada sesji.
 
 ### Zmieniono

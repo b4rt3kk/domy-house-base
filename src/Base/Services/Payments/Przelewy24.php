@@ -2,6 +2,12 @@
 
 namespace Base\Services\Payments;
 
+use GuzzleHttp\Client;
+use GuzzleHttp\Psr7\Request;
+use Psr\Http\Client\ClientInterface;
+use Psr\Http\Client\ClientExceptionInterface;
+use Psr\Http\Message\ResponseInterface;
+
 class Przelewy24 extends AbstractPayment
 {
     protected $code = 'przelewy24';
@@ -433,8 +439,6 @@ class Przelewy24 extends AbstractPayment
      */
     public function transactionRegister()
     {
-        $targetUrl = $this->getConfigValue('target_url');
-        
         $params = [
             "merchantId",
             "posId",
@@ -468,27 +472,13 @@ class Przelewy24 extends AbstractPayment
             "additional",
         ];
         
-        $client = $this->getHttpClient();
-        $client->setUri($targetUrl . '/api/v1/transaction/register');
-        $client->setHeaders(['Content-Type:application/json']);
-        
-        $adapter = $client->getAdapter();
-        /* @var $adapter \Laminas\Http\Client\Adapter\Curl */
-        $adapter->setCurlOption(CURLOPT_POST, 1);
-        
         $input = new Przelewy24\TransactionRegister();
         $input->setData($this->getParamsData($params));
         $input->setSign($input->getSignString(trim($this->getConfigValue('crc'))));
         
-        $inputObject = $input->getDataObject();
-        
-        // treść przesłanego body
-        $adapter->setCurlOption(CURLOPT_POSTFIELDS, json_encode($inputObject, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        
-        $response = $client->send();
-        
-        $body = json_decode($response->getBody());
-        
+        $response = $this->request('POST', '/transaction/register', $input->getDataObject());
+        $body = $this->decodeResponse($response);
+
         if (!empty($body->error)) {
             if ($this->getIsSandbox()) {
                 throw new \Exception(sprintf("Wystąpił błąd płatności: %s", $body->error));
@@ -507,10 +497,6 @@ class Przelewy24 extends AbstractPayment
      */
     public function transactionVerify()
     {
-        $logger = $this->getServiceManager()->get(\Base\Logger\Logger::class);
-        /* @var $logger \Base\Logger\Logger */
-        $targetUrl = $this->getConfigValue('target_url');
-        
         $params = [
             'merchantId',
             'posId',
@@ -521,50 +507,11 @@ class Przelewy24 extends AbstractPayment
             'sign',
         ];
         
-        $logger->logMessage("VERIFY TARGET URL " . $targetUrl . '/api/v1/transaction/verify');
-        
-        $client = $this->getHttpClient();
-        $client->setUri($targetUrl . '/api/v1/transaction/verify');
-        $client->setHeaders(['Content-Type:application/json']);
-        $client->setMethod(\Laminas\Http\Request::METHOD_PUT);
-        
-        $adapter = $client->getAdapter();
-        /* @var $adapter \Laminas\Http\Client\Adapter\Curl */
-        $adapter->setCurlOption(CURLOPT_POST, true);
-        $adapter->setCurlOption(CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1);
-        $adapter->setCurlOption(CURLOPT_CUSTOMREQUEST, \Laminas\Http\Request::METHOD_PUT);
-        
         $input = new Przelewy24\TransactionVerify();
         $input->setData($this->getParamsData($params));
         $input->setSign($input->getSignString(trim($this->getConfigValue('crc'))));
         
-        $inputObject = $input->getDataObject();
-        
-        $logger->logMessage("VERIFY OBJECT " . serialize($inputObject));
-        
-        $adapter->setCurlOption(CURLOPT_POSTFIELDS, json_encode($inputObject, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        
-        // treść przesłanego body
-        //$adapter->setCurlOption(CURLOPT_POSTFIELDS, json_encode($inputObject, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        $client->setRawBody(json_encode($inputObject, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-        
-        $response = $client->send();
-        
-        $logger->logMessage("VERIFY OBJECT REQUEST " . serialize($client->getLastRawRequest()));
-        $logger->logMessage("VERIFY OBJECT RESPONSE " . serialize($response));
-        $logger->logMessage("VERIFY OBJECT STATUS " . $response->getStatusCode());
-        
-        $body = json_decode($response->getBody());
-        /*
-        if (!empty($body->error)) {
-            if ($this->getIsSandbox()) {
-                throw new \Exception(sprintf("Wystąpił błąd płatności: %s, %s %s", $body->error, serialize($this->getParamsData($params)), serialize($inputObject)));
-            }
-            
-            throw new \Exception("Wystąpił błąd płatności");
-        }
-        */
-        return $body;
+        return $this->decodeResponse($this->request('PUT', '/transaction/verify', $input->getDataObject()));
     }
     
     /**
@@ -574,23 +521,39 @@ class Przelewy24 extends AbstractPayment
      */
     public function testAccess()
     {
-        $targetUrl = $this->getConfigValue('target_url');
-        
-        if (empty($targetUrl)) {
-            throw new Exception("Nie podano wartości konfiguracyjnej target_url");
-        }
-        
-        $client = $this->getHttpClient();
-        $client->setUri($targetUrl . '/api/v1/testAccess');
-        $client->setMethod(\Laminas\Http\Request::METHOD_GET);
-        
-        $response = $client->send();
-        
-        $body = json_decode($response->getBody());
-        
-        return $body;
+        return $this->decodeResponse($this->request('GET', '/testAccess'));
     }
-    
+
+    public function transactionStatus(string $sessionId): ResponseInterface
+    {
+        return $this->request('GET', '/transaction/by/sessionId/' . rawurlencode($sessionId));
+    }
+
+    public function verifyNotification(array $data, string $sessionId, int $amount): void
+    {
+        $fields = [];
+        foreach (['merchantId', 'posId', 'sessionId', 'amount', 'originAmount', 'currency', 'orderId', 'methodId', 'statement', 'sign'] as $name) {
+            if (!isset($data[$name]) || !is_scalar($data[$name])) {
+                throw new \DomainException('Invalid payment notification');
+            }
+            $fields[$name] = $data[$name];
+        }
+        $notification = new Przelewy24\Notify();
+        $notification->setData($fields);
+        $crc = trim((string) $this->getConfigValue('crc'));
+        if ($crc === '' || !is_string($notification->getSign()) || !$notification->validateSign($crc)
+            || $notification->getSessionId() !== $sessionId || $notification->getAmount() !== $amount
+            || $notification->getCurrency() !== $this->getCurrency()
+            || $notification->getMerchantId() !== (int) $this->getMerchantId()
+            || $notification->getPosId() !== (int) $this->getPosId()
+            || !is_int($notification->getOrderId()) || $notification->getOrderId() <= 0) {
+            throw new \DomainException('Payment notification does not match the order');
+        }
+        $this->setOrderId($notification->getOrderId());
+        $this->setAmount($amount);
+        $this->setSessionId($sessionId);
+    }
+
     /**
      * Odbierz dane transakcji
      * @return \Base\Services\Payments\Przelewy24\Notify
@@ -635,112 +598,53 @@ class Przelewy24 extends AbstractPayment
         ;
     }
     
-    /**
-     * Pobierz klienta do wykonywania metod REST
-     * @return \Laminas\Http\Client
-     */
-    protected function getHttpClient()
+    protected function getHttpClient(): ClientInterface
     {
-        $user = $this->getConfigValue('merchant_id');
-        $password = $this->getConfigValue('secret_id');
-        
-        $adapter = new \Laminas\Http\Client\Adapter\Curl();
-        $adapter->setCurlOption(CURLOPT_HEADER, true);
-        $adapter->setCurlOption(CURLOPT_RETURNTRANSFER, true);
-        $adapter->setCurlOption(CURLOPT_REFERER, '');
-        $adapter->setCurlOption(CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows; U; Windows NT 6.1; en-GB; rv:1.9.1.2) Gecko/20090729 Firefox/3.5.2');
-        $adapter->setCurlOption(CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-        $adapter->setCurlOption(CURLOPT_USERPWD, "{$user}:{$password}");
-        //$adapter->setCurlOption(CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1);
-        
-        $client = new \Laminas\Http\Client();
-        $client->setAdapter($adapter);
-        $client->setOptions([
-            'timeout' => 0,
-        ]);
-
-        return $client;
+        return new Client(['timeout' => 15]);
     }
-    
+
+    private function request(string $method, string $path, ?object $payload = null): ResponseInterface
+    {
+        $target = rtrim((string) $this->getConfigValue('target_url'), '/');
+        $url = parse_url($target);
+        if (!$url || ($url['scheme'] ?? '') !== 'https' || empty($url['host'])
+            || isset($url['user']) || isset($url['pass']) || isset($url['query']) || isset($url['fragment'])) {
+            throw new \RuntimeException('Invalid payment provider configuration');
+        }
+        $headers = ['Authorization' => 'Basic ' . base64_encode($this->getConfigValue('merchant_id') . ':' . $this->getConfigValue('secret_id'))];
+        $body = null;
+        if ($payload !== null) {
+            $headers['Content-Type'] = 'application/json';
+            $body = json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+        try {
+            return $this->getHttpClient()->sendRequest(new Request($method, $target . '/api/v1' . $path, $headers, $body));
+        } catch (ClientExceptionInterface) {
+            throw new \RuntimeException('Payment provider connection failed');
+        }
+    }
+
+    private function decodeResponse(ResponseInterface $response): object
+    {
+        if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 300) {
+            throw new \RuntimeException('Payment provider returned HTTP ' . $response->getStatusCode());
+        }
+        $data = json_decode((string) $response->getBody(), false, 512, JSON_THROW_ON_ERROR);
+        if (!is_object($data)) {
+            throw new \UnexpectedValueException('Invalid payment provider response');
+        }
+        return $data;
+    }
+
+    /** @deprecated Use testAccess(). */
     public function rawTestAccess()
     {
-        $user = $this->getConfigValue('merchant_id');
-        $password = $this->getConfigValue('secret_id');
-        
-        $targetUrl = $this->getConfigValue('target_url') . '/api/v1/testAccess';
-        
-        $curl = curl_init($targetUrl);
-        //curl_setopt($curl, CURLOPT_URL, $targetUrl);
-        //curl_setopt($curl, CURLOPT_PUT, true);
-        //curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-        //curl_setopt($curl, CURLOPT_HEADER, true);
-        curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-        curl_setopt($curl, CURLOPT_USERPWD, "{$user}:{$password}");
-        //curl_setopt($curl, CURLOPT_HTTPGET, true);
-        //curl_setopt($curl, CURLOPT_HEADER, ['Content-Type: application/json']);
-        //curl_setopt($curl, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_2);
-        
-        $resp = curl_exec($curl);
-        
-        diee($resp);
+        return $this->testAccess();
     }
-    
+
+    /** @deprecated Use transactionVerify(). */
     public function rawCurlTransactionVerify()
     {
-        $logger = $this->getServiceManager()->get(\Base\Logger\Logger::class);
-        /* @var $logger \Base\Logger\Logger */
-        
-        $user = $this->getConfigValue('merchant_id');
-        $password = $this->getConfigValue('secret_id');
-        
-        $params = [
-            'merchantId',
-            'posId',
-            'sessionId',
-            'amount',
-            'currency',
-            'orderId',
-            'sign',
-        ];
-        
-        $targetUrl = $this->getConfigValue('target_url') . '/api/v1/transaction/verify';
-
-        $curl = curl_init($targetUrl);
-        curl_setopt($curl, CURLOPT_URL, $targetUrl);
-        //curl_setopt($curl, CURLOPT_PUT, true);
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($curl, CURLOPT_HEADER, true);
-
-        $headers = [
-            "Content-Type: application/json",
-        ];
-        
-        curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
-        curl_setopt($curl, CURLOPT_USERPWD, "{$user}:{$password}");
-        curl_setopt($curl, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_1_1);
-        curl_setopt($curl, CURLOPT_CUSTOMREQUEST, "PUT");
-        curl_setopt($curl, CURLOPT_POST, true);
-        
-        $input = new Przelewy24\TransactionVerify();
-        $input->setData($this->getParamsData($params));
-        $input->setSign($input->getSignString(trim($this->getConfigValue('crc'))));
-        
-        $inputObject = $input->getDataObject();
-
-        $data = json_encode($inputObject, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-
-        curl_setopt($curl, CURLOPT_POSTFIELDS, $data);
-
-        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
-
-        $resp = curl_exec($curl);
-        
-        //var_dump(curl_error($curl), curl_errno($curl));
-        
-        curl_close($curl);
-        
-        $logger->logMessage("RESPONSE " . serialize($resp));
+        return $this->transactionVerify();
     }
 }

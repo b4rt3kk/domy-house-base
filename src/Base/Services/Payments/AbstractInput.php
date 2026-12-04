@@ -52,18 +52,12 @@ abstract class AbstractInput
         $properties = $this->getPropertiesNames();
         
         foreach ($properties as $property) {
+            if ($params && !in_array($property, $params, true)) {
+                continue;
+            }
             $methodName = 'get' . ucfirst($property);
-            
             if (method_exists($this, $methodName)) {
-                $value = $this->{$methodName}();
-                
-                if (!empty($params)) {
-                    if (in_array($property, $params)) {
-                        $data[$property] = $value;
-                    }
-                } else {
-                    $data[$property] = $value;
-                }
+                $data[$property] = $this->{$methodName}();
             }
         }
         

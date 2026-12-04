@@ -146,7 +146,7 @@ class Notify extends AbstractObject
     {
         $sign = $this->getSignString($crc);
         
-        return $sign === $this->getSign();
+        return is_string($this->getSign()) && hash_equals($sign, $this->getSign());
     }
 }
 
