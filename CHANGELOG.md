@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Strony nawigacji pobierają router przy składaniu adresu. Odczyt drzewa, stanu aktywnego i uprawnień jest dostępny bez uruchamiania MVC (#1186 w MVC).
+
 ### Bezpieczeństwo
 
 - Wspólne szablony menu kodują dane linków i oddzielają atrybuty prezentacyjne od obsługi akcji. Pomocniki formatu, słowników i uprawnień działają jako obiekty wywoływalne podczas migracji renderera MVC (#1186, #1194 w MVC).

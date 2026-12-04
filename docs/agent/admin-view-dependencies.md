@@ -111,3 +111,5 @@ konfigurację do admina. Nie rozszerzaj automatycznie paginatora, dropdownów
 wierszy, submitów formularzy ani publicznego menu. MVC sprawdza ten kontrakt
 rzeczywistym partialem w `AdminParentNavigationTest` (także pusty pasek,
 RBAC, deduplikacja, ID rodzica, brak opt-in oraz pozycja ikony).
+
+Budowa drzewa nawigacji, RBAC i breadcrumbs może działać bez bootstrapa MVC. `Base\Navigation\Page\Mvc` pobiera router przy pierwszym `getHref()` lub `getRouter()`. Jawnie przekazany router zachowuje pierwszeństwo. Weryfikuj osobno złożenie URL i operacje na drzewie.

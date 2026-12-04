@@ -45,16 +45,25 @@ class Mvc extends \Laminas\Navigation\Page\Mvc
         
         $options['params'] = $this->prepareParams($options);
         
-        $application = $this->getServiceManager()->get('Application');
-        /* @var $event \Laminas\Mvc\Application */
-        
-        $router = $application->getMvcEvent()->getRouter();
-        
-        $this->setRouter($router);
-        
         parent::__construct($options);
     }
-    
+
+    public function getRouter()
+    {
+        if (parent::getRouter() === null) {
+            $application = $this->getServiceManager()->get('Application');
+            $this->setRouter($application->getMvcEvent()->getRouter());
+        }
+        return parent::getRouter();
+    }
+
+    public function getHref()
+    {
+        // The parent reads its router property directly when assembling the URL.
+        $this->getRouter();
+        return parent::getHref();
+    }
+
     public function getHtmlTitle()
     {
         return $this->htmlTitle;
