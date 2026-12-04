@@ -46,3 +46,5 @@ Konsument może ustawić `AccountReader` po skonfigurowaniu modelu. Odczyt po lo
 Jeżeli konsument dostarcza AccountWriter, adapter hasła i Google zapisują konto przez tę samą metodę register(). Wywołaj EVENT_REGISTER_SUCCESS wewnątrz transakcji razem z domyślną rolą. EVENT_LOGIN_SUCCESS Google następuje dopiero po zatwierdzeniu rejestracji. Konsumenci z samym AccountReader nadal używają swojego modelu do zapisu.
 
 Aplikacja przekazuje adapterowi repozytorium GoogleAccounts. Odpowiedź UserInfo jest jedynym źródłem subject, e-maila, flagi email_verified i domeny hd. Repozytorium rozpoznaje istniejący subject przed adresem e-mail i chroni przypisanie w bazie. Konsument bez GoogleAccounts może zalogować konto o zgodnym istniejącym powiązaniu i adresie. Pierwsze powiązanie i rejestracja przez Google wymagają implementacji GoogleAccounts.
+
+Adapter dostawcy dziedziczy konfigurację adaptera hasła, repozytorium kont, callbacki i nazwę magazynu sesji. Tworzenie adresu autoryzacji musi działać przed wyborem konta. Nie przekazuj bieżącego wiersza użytkownika ani danych logowania do nowej próby Google.

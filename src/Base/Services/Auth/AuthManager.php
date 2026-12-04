@@ -43,7 +43,10 @@ class AuthManager extends AbstractLogic
         
         $adapter = new $className();
         /* @var $adapter \Base\Services\Auth\OAuth\AbstractOAuth */
-        $adapter->setPropertiesValues($defaultAdapter->getPropertiesValues());
+        $properties = $defaultAdapter->getPropertiesValues();
+        // A provider starts a new authentication attempt. Assigning even a null user row reloads it from storage.
+        unset($properties['userRow'], $properties['login'], $properties['password']);
+        $adapter->setPropertiesValues($properties);
         
         return $adapter;
     }
