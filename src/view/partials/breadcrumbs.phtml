@@ -7,10 +7,10 @@ $pages = $breadcrumbs->getPages();
         <ol class="breadcrumb">
             <?php foreach ($pages as $page) : ?>
                 <?php if ($page->isActive()) : ?>
-                    <li class="breadcrumb-item active" aria-current="page"><?php echo $page->getLabel(); ?></li>
+                    <li class="breadcrumb-item active" aria-current="page"><?php echo $this->escapeHtml((string) $page->getLabel()); ?></li>
                 <?php else : ?>
                     <li class="breadcrumb-item" aria-current="page">
-                        <a href="<?php echo $this->url($page->getRoute(), ['action' => $page->getAction()]); ?>" class="link-dark"><?php echo $page->getLabel(); ?></a>
+                        <a href="<?php echo $this->escapeHtmlAttr($this->url($page->getRoute(), ['action' => $page->getAction()])); ?>" class="link-dark"><?php echo $this->escapeHtml((string) $page->getLabel()); ?></a>
                     </li>
                 <?php endif; ?>
             <?php endforeach; ?>

@@ -63,24 +63,22 @@ abstract class RbacRolesManager extends AbstractLogic
         $dataRolePermissions = $this->getRolePermissionsData($idRole);
         $permissionColumnName = $this->getPermissionNameColumn();
 
-        $resultSet = new \Laminas\Db\ResultSet\ResultSet();
-        $resultSet->setArrayObjectPrototype($dataRolePermissions->getArrayObjectPrototype());
-
         $foundPermissions = [];
-
-        foreach ($dataRolePermissions as $rowRolePermission) {
-            $name = $rowRolePermission->{$permissionColumnName} ?? null;
-            if (is_string($name) && strpos($name, RbacManager::ANY_PARAM) !== false) {
-                $foundPermissions[] = $rowRolePermission instanceof \ArrayObject
-                    ? $rowRolePermission->getArrayCopy()
-                    : $rowRolePermission->toArray();
+        foreach ($dataRolePermissions as $row) {
+            $name = $row->{$permissionColumnName} ?? null;
+            if (is_string($name) && str_contains($name, RbacManager::ANY_PARAM)) {
+                $foundPermissions[] = $row;
             }
         }
+        if (!$dataRolePermissions instanceof \Laminas\Db\ResultSet\ResultSet) {
+            return new \ArrayIterator($foundPermissions);
+        }
 
-        // Laminas counts fields on the first source row and hydrates the prototype.
-        // Supply row arrays: entities need not implement Countable.
-        $resultSet->initialize($foundPermissions);
-
+        // Existing TableGateway callers retain the original result-set prototype.
+        $resultSet = new \Laminas\Db\ResultSet\ResultSet();
+        $resultSet->setArrayObjectPrototype($dataRolePermissions->getArrayObjectPrototype());
+        $resultSet->initialize(array_map(static fn ($row) => $row instanceof \ArrayObject
+            ? $row->getArrayCopy() : $row->toArray(), $foundPermissions));
         return $resultSet;
     }
 

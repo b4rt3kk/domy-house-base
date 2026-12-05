@@ -10,12 +10,13 @@ if ($paginator instanceof \Base\Paginator) {
     $ajaxUrl = $viewConfig->getAjaxUrl() ?? $this->url('ajax', ['action' => 'paginator']);
     $storageContainerName = $paginator->getStorageContainerName();
     $paginatorId = $paginator->getPaginatorId();
+    $navigationToken = $paginator->getNavigationToken();
     $tableActionsPartial = $viewConfig->getTableActionsPartial() ?? $paginator->getTableActionsPartial();
     $listPartial = $viewConfig->getListPartial();
     
     $form = $paginator->getFilterForm();
 
-    if ($form instanceof \Base\Form\AbstractForm && $viewConfig->getShowFilter()) {
+    if ($form !== null && $viewConfig->getShowFilter()) {
         echo '<div class="paginator-filter mb-4">';
         echo $this->partial($viewConfig->getFilterPartial(), ['form' => $form, 'paginator' => $paginator]);
         echo '</div>';
@@ -43,7 +44,7 @@ if ($paginator instanceof \Base\Paginator) {
             'page_navigation' => $page_navigation ?? [],
             'allow_mass_actions' => $viewConfig->getAllowMassActions(),
             'ajax_url' => $ajaxUrl,
-            'ajax_params' => json_encode(['paginatorId' => $paginatorId]),
+            'ajax_params' => json_encode(['paginatorId' => $storageContainerName, 'navigationToken' => $navigationToken]),
             'sort' => $paginator->getSortingData(),
         ]);
 
@@ -71,7 +72,7 @@ echo <<<"JS"
         $.ajax({
             url: '{$ajaxUrl}',
             type: "POST",
-            data: {paginatorId: '{$paginatorId}', itemsPerPage: itemsPerPage},
+            data: {paginatorId: '{$storageContainerName}', itemsPerPage: itemsPerPage, navigationToken: '{$navigationToken}'},
             success: function(response) {
                 window.location.reload(true);
             }

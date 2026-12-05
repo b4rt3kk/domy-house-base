@@ -111,3 +111,16 @@ konfigurację do admina. Nie rozszerzaj automatycznie paginatora, dropdownów
 wierszy, submitów formularzy ani publicznego menu. MVC sprawdza ten kontrakt
 rzeczywistym partialem w `AdminParentNavigationTest` (także pusty pasek,
 RBAC, deduplikacja, ID rodzica, brak opt-in oraz pozycja ikony).
+
+Budowa drzewa nawigacji, RBAC i breadcrumbs może działać bez bootstrapa MVC. `Base\Navigation\Page\Mvc` pobiera router przy pierwszym `getHref()` lub `getRouter()`. Jawnie przekazany router zachowuje pierwszeństwo. Weryfikuj osobno złożenie URL i operacje na drzewie.
+
+Konsument PSR może zarejestrować `Base\Navigation\PathGenerator`.
+`Page\Mvc::getHref()` używa go bez instancji Application i bez
+natywnego routera; przekazuje jawne parametry, query i fragment.
+Jawnie obliczony resolvedHref oraz jawnie przekazany router zachowują
+pierwszeństwo. Generator nie przejmuje ID z bieżącego żądania.
+
+
+## Profile testów przy migracji platformy
+
+Konsument PHP 8.6 instaluje graf bez Laminas MVC/DB/Form. W tym grafie uruchamiaj `vendor/bin/phpunit --bootstrap vendor/autoload.php -c vendor/bwiechnik/domy-house-base/phpunit-native.xml.dist`. Testuje on natywne kontrakty Base, w tym renderowanie tabeli przez aktualny laminas-view. Zestaw `phpunit-legacy.xml.dist` obejmuje zachowane testy wyłącznie adapterów rollbacku 8.4. Uruchamiaj oba profile jawnie i nie interpretuj braku klasy adaptera jako zaliczonego testu. Odpowiedniki formularzy, filtrów i masowych zapisów PDO sprawdza aplikacja MVC/API w próbach HTTP i PostgreSQL.

@@ -103,7 +103,7 @@ abstract class AbstractRbacAssertionManager extends AbstractLogic
     {
         $callables = $this->getCallables();
         
-        return array_key_exists($mode, $callables) ? $callables[$mode] : null;
+        return $callables[$mode ?? ''] ?? null;
     }
 
         

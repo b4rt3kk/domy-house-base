@@ -37,7 +37,14 @@
 
 ## Read only when relevant
 
-- Logowanie hasłem/Google, konta techniczne, wildcard uprawnień i eksport CSV: `docs/agent/auth-rbac-exports.md`.
+- Cache modeli, słowników i tras oraz zgodność adapterów konsumenta: `docs/agent/model-cache.md`.
+
+- Przy aktualizacji PHP fabryki zachowują sygnaturę Laminas z opcjonalnym
+  `?array $options = null`. CI sprawdza składnię źródeł i widoków na obu
+  wersjach interpretera. Zachowanie biblioteki sprawdzaj w środowisku MVC.
+
+- Przelewy24, transport i podpisane powiadomienia płatnicze: `docs/agent/payment-provider.md`.
+- Magazyn tożsamości MVC/API, logowanie hasłem/Google, konta techniczne, wildcard uprawnień i eksport CSV: `docs/agent/auth-rbac-exports.md`.
 
 - Akcje wierszy, domyślny dropdown admina, odczytowe „Pokaż”, kliknięcie/Enter, RBAC, własne partiale i menu bez obcinania: `docs/agent/table-row-actions.md`. Admin domyślnie używa jednego menu; nowa lista wymaga rzeczywistej akcji podglądu w kontrolerze modułu, jego trasy, uprawnień i breadcrumbs. Wspólny renderer Base nie zastępuje tych elementów.
 
@@ -47,7 +54,7 @@
 
 - Aktualizacja Bootstrap/jQuery admina, współdzielone partiale `base/*`, sortowanie AJAX i zależności JS: `docs/agent/admin-view-dependencies.md`. Base nie dostarcza bibliotek przeglądarkowych; sortowanie używa natywnego JSON.parse i bezpiecznych literałów JS, z izolacją wielu tabel. Zachowaj odbiorców spoza admina.
 
-- Nawigacja paginatora, górny/dolny pasek, mobilny wybór strony i rozmiaru strony, pojedynczy rząd czterech skrótów: `docs/agent/paginator-navigation.md`.
+- Listy PDO, prototyp wiersza, nawigacja paginatora, górny/dolny pasek, mobilny wybór strony i rozmiaru, autoryzacja zapisu preferencji oraz limity odczytu starych sesji, pojedynczy rząd czterech skrótów: `docs/agent/paginator-navigation.md`.
 
 - Podgląd `base/show`, mobilne etykiety/wartości i rozdzielenie podglądów od tabel wyników: `docs/agent/record-details.md`.
 
@@ -56,7 +63,8 @@
 
 - Typ oferty Usługa/Produkt, wybór przed dodawaniem, dozwolone subkategorie, lokalizacja i cennik zależny od typu: `docs/agent/offer-types.md`.
 
-- Symfony Console command lifecycle or scheduled command compatibility: `docs/agent/commands.md`.
+- Archiwum wysyłek i wynik transportu poczty: `docs/agent/mail.md`.
+- Symfony Console signatures, consumer overrides or scheduled command compatibility: `docs/agent/commands.md`.
 - Image body parsing, extensionless upload files, EXIF metadata, GD resizing, or WebP support: `docs/agent/images.md`.
 
 ## Task branch workflow

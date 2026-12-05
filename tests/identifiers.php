@@ -20,4 +20,13 @@ if (!(new Base\Validator\Nip())->isValid('5260250274')) throw new RuntimeExcepti
 foreach (['44051401458', '00000000000'] as $pesel) {
     if (!(new Base\Validator\Pesel())->isValid($pesel)) throw new RuntimeException('Valid checksum rejected.');
 }
+// Synthetic account for a 24-digit payload ending in 1.
+$account = '74000000000000000000000001';
+foreach ([new Base\Validator\Nrb(), new Base\Validator\AccountNumber()] as $validator) {
+    $validator->setCountryCode('pl');
+    if (!$validator->isValid($account)) throw new RuntimeException('Valid account checksum rejected.');
+    foreach ([substr($account, 0, -1) . '2', substr($account, 2), str_repeat('x', 26), null, []] as $invalid) {
+        if ($validator->isValid($invalid) || !$validator->getMessages()) throw new RuntimeException('Invalid bank account accepted.');
+    }
+}
 echo "Identifier validation: OK\n";

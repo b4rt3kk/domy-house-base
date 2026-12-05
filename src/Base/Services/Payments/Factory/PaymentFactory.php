@@ -2,7 +2,7 @@
 
 namespace Base\Services\Payments\Factory;
 
-use Interop\Container\ContainerInterface;
+use Psr\Container\ContainerInterface;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 
 class PaymentFactory implements FactoryInterface
@@ -14,7 +14,7 @@ class PaymentFactory implements FactoryInterface
      * @return \Base\Services\Payments\AbstractPayment
      * @throws \Exception
      */
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): object
     {
         $payment = new $requestedName();
         

@@ -183,7 +183,7 @@ abstract class AbstractModel
         $serviceManager = $this->getServiceManager();
         
         if ($serviceManager instanceof \Laminas\ServiceManager\ServiceManager) {
-            $authenticationService = $serviceManager->get(\Laminas\Authentication\AuthenticationService::class);
+            $authenticationService = $serviceManager->get(\Base\Services\Auth\AuthenticationService::class);
             
             if ($authenticationService->getIdentity()) {
                 $idUser = $authenticationService->getIdentity()->id;
@@ -479,20 +479,7 @@ abstract class AbstractModel
 
     public function clearCache()
     {
-        $storage = $this->getStorage();
-        
-        try {
-            switch (get_class($storage)) {
-                case \Laminas\Cache\Storage\Adapter\Filesystem::class:
-                    $options = $storage->getOptions();
-                    /* @var $options \Laminas\Cache\Storage\Adapter\FilesystemOptions */
-
-                    $storage->flush();
-                    break;
-            }
-        } catch (\Exception $e) {
-            // tymczasowo pominięcie błędów czyszczenia cache
-        }
+        \Base\Cache\StorageProvider::invalidate($this->getStorage());
     }
     
     /**
@@ -515,7 +502,7 @@ abstract class AbstractModel
         $serviceManager = $this->getServiceManager();
         
         if ($serviceManager instanceof \Laminas\ServiceManager\ServiceManager) {
-            $authenticationService = $serviceManager->get(\Laminas\Authentication\AuthenticationService::class);
+            $authenticationService = $serviceManager->get(\Base\Services\Auth\AuthenticationService::class);
             
             if ($authenticationService->getIdentity()) {
                 $idUser = $authenticationService->getIdentity()->id;
@@ -561,20 +548,9 @@ abstract class AbstractModel
         }
     }
     
-    /**
-     * Pobierz adapter cache
-     * @return \Laminas\Cache\Storage\Adapter\AbstractAdapter
-     */
     protected function getStorage()
     {
-        $storageFactory = $this->getServiceManager()->get(\Laminas\Cache\Service\StorageAdapterFactoryInterface::class);
-        /* @var $storageFactory \Laminas\Cache\Service\StorageAdapterFactory */
-        
-        $config = $this->getServiceManager()->get('Config')['cache'];
-        
-        $cache = $storageFactory->createFromArrayConfiguration($config);
-        
-        return $cache;
+        return \Base\Cache\StorageProvider::get($this->getServiceManager());
     }
     
     protected function getCachePrefix()

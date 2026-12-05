@@ -17,6 +17,37 @@ final class OAuthStateTest extends TestCase
         };
     }
 
+    /**
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testNewGoogleAttemptInheritsConfigurationWithoutAccountOrCredentials(): void
+    {
+        $password = $this->createPartialMock(\Base\Services\Auth\AuthAdapter::class, ['getServiceManager', 'getUserRow']);
+        $password->method('getUserRow')->willReturn((object) ['id' => 7]);
+        $password->setLogin('fixture@example.test');
+        $password->setPassword('fixture');
+        $password->setStorageContainerName('existing_browser_bag');
+        $password->setOptions(['g_oauth_client_id' => 'browser-client']);
+        $reader = $this->createMock(\Base\Services\Auth\AccountReader::class);
+        $reader->expects(self::never())->method('byId');
+        $password->setAccountReader($reader);
+        $auth = new \Base\Services\Auth\AuthenticationService(new \Base\Services\Auth\IdentityStorage(), $password);
+        $container = new \Laminas\ServiceManager\ServiceManager(['services' => [
+            \Base\Services\Auth\AuthenticationService::class => $auth,
+        ]]);
+        $password->method('getServiceManager')->willReturn($container);
+        $manager = $this->createPartialMock(\Base\Services\Auth\AuthManager::class, ['getServiceManager']);
+        $manager->method('getServiceManager')->willReturn($container);
+        $provider = $manager->getOAuthAdapter($manager::OUATH_GOOGLE);
+        self::assertSame($reader, $provider->getAccountReader());
+        self::assertSame('browser-client', $provider->getGOauthClientId());
+        self::assertSame('existing_browser_bag', $provider->getStorageContainerName());
+        self::assertNull($provider->getLogin());
+        self::assertNull($provider->getPassword());
+        self::assertNull($provider->getUserRow());
+    }
+
     public function testStateIsRandomSessionBoundExpiringAndConsumedBeforeExchange(): void
     {
         $storage = new stdClass();
@@ -98,7 +129,7 @@ final class OAuthStateTest extends TestCase
         ], ['httpClient' => new \GuzzleHttp\Client(['handler' => $stack])]);
         $model = $this->createMock(\Base\Db\Table\AbstractModel::class);
         $model->method('getEntity')->willReturn($this->getMockForAbstractClass(\Base\Db\Table\AbstractEntity::class));
-        $model->expects(self::once())->method('update')->with(self::anything(), ['id' => 7]);
+        $model->expects(self::never())->method('update');
         $storage = new \stdClass();
         $adapter = new class($storage, $client, $model) extends \Base\Services\Auth\OAuth\Google\AuthAdapter {
             public function __construct(private object $storage, private object $client, private object $model) {}
@@ -106,12 +137,13 @@ final class OAuthStateTest extends TestCase
             protected function getClient() { return $this->client; }
             protected function getUserByLoginRow($login) {
                 if ($login !== 'fixture@example.test') throw new \RuntimeException('Unexpected identity');
-                return (object) ['id' => 7, 'is_virtual' => false];
+                return (object) ['id' => 7, 'id_oauth_provider' => 1, 'oauth_uid' => 'google-fixture', 'is_virtual' => false];
             }
             public function getModel() { return $this->model; }
             public function setUserRow($row) { $this->userRow = $row; }
             public function callEvent($event) {}
         };
+        $adapter->setProviderId(1);
         parse_str(parse_url($adapter->getOAuthUrl(), PHP_URL_QUERY), $query);
         $adapter->setState($query['state']);
         $adapter->setCode('synthetic-code');

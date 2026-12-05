@@ -177,7 +177,7 @@ abstract class AbstractLogic implements LogicInterface
         $tableColumns = $model->getTableColumns();
         $columns = array_keys($model->getTableColumns());
 
-        $authenticationService = $this->getServiceManager()->get(\Laminas\Authentication\AuthenticationService::class);
+        $authenticationService = $this->getServiceManager()->get(\Base\Services\Auth\AuthenticationService::class);
         $idUser = $authenticationService->getIdentity()->id;
 
         // poprawka w przypadku wartości typu boolean
@@ -225,7 +225,7 @@ abstract class AbstractLogic implements LogicInterface
         $primaryKey = $model->getPrimaryKey();
         $columns = array_keys($model->getTableColumns());
 
-        $authenticationService = $this->getServiceManager()->get(\Laminas\Authentication\AuthenticationService::class);
+        $authenticationService = $this->getServiceManager()->get(\Base\Services\Auth\AuthenticationService::class);
         $idUser = $authenticationService->getIdentity()->id;
 
         $data = [

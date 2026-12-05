@@ -25,6 +25,8 @@
 
 ## Configuration contract and cache identity
 
+- Consumers can register a model reader with `setModelDictionaryCallable()`. A cloned or reset dictionary retains the reader. It receives the configured dictionary and owns identifier validation, bound filters and the result map. Its cache key uses the configured predicate data instead of a rendered Select. Use scalar/array predicate definitions with this reader. Named sources still take precedence.
+
 - `dictionaryName` takes precedence over `modelName`. Named dictionary behavior is
   supplied by the consumer's callable; setting `idKey`, `nameFields` or `where`
   does not guarantee that its callable uses them.
@@ -45,3 +47,5 @@
 - Regression coverage must retain different keys and
   labels on the same filtered model, separators, named languages, predicates,
   zero keys, and caller isolation. Keep SQL rendering platform-aware.
+
+Nullable reference values in table, detail and helper lookups use the historical empty-string key explicitly. PHP 8.6 reports a deprecation for implicit NULL array offsets even inside `empty()`. Exercise actual rendering with an unset reference in at least one row.

@@ -1,12 +1,10 @@
 <?php
 namespace Base\View\Helper;
 
-use Laminas\View\Helper\AbstractHelper;
-
 /**
  * Metoda pobiera wszystkie słowniki dostępne dla definicji wiersza \Base\Db\Table\AbstractEntity i zwraca je w postaci tablicy
  */
-class Dictionaries extends AbstractHelper
+class Dictionaries
 {
     use \Base\Traits\ServiceManagerTrait;
     

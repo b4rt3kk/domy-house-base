@@ -1,7 +1,7 @@
 <?php
 namespace Base\View\Helper\Factory;
 
-use Interop\Container\ContainerInterface;
+use Psr\Container\ContainerInterface;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 
 class AbstractHelperFactory implements FactoryInterface
@@ -16,7 +16,7 @@ class AbstractHelperFactory implements FactoryInterface
      * @throws \Exception
      */
     #[\Override]
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): object
     {
         if (!class_exists($requestedName)) {
             throw new \Exception(sprintf("Klasa %s nie istnieje", $requestedName));

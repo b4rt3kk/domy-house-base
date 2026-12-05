@@ -15,10 +15,6 @@ if ($form instanceof \Base\Form\AbstractForm) {
         \Laminas\Form\Element\Button::class,
     ];
     
-    $specialElements = [
-        \Laminas\Form\Element\Csrf::class,
-        \Laminas\Form\Element\Hidden::class,
-    ];
 
     echo '<div class="form-container">';
 
@@ -32,7 +28,7 @@ if ($form instanceof \Base\Form\AbstractForm) {
             continue;
         }
         
-        if (in_array(get_class($element), $specialElements)) {
+        if ($element instanceof \Laminas\Form\Element\Csrf || $element instanceof \Laminas\Form\Element\Hidden) {
             // elementy specjalne do wyrenderowania "od razu" jako ukryte
             echo $this->formElement($element);
             continue;

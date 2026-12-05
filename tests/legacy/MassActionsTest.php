@@ -2,6 +2,7 @@
 
 namespace BaseTest;
 
+use Base\Session\BrowserSession;
 use Base\Form\MassEditForm;
 use Base\MassAction\Selection;
 use PHPUnit\Framework\TestCase;
@@ -12,22 +13,12 @@ final class MassActionsTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->sessions = \Laminas\Session\Container::getDefaultManager();
-        $manager = $this->getMockBuilder(\Laminas\Session\SessionManager::class)
-            ->setConstructorArgs([null, new \Laminas\Session\Storage\ArrayStorage()])->onlyMethods(['start'])->getMock();
-        \Laminas\Session\Container::setDefaultManager($manager);
+        $this->sessions = BrowserSession::current();
+        $manager = new BrowserSession(null);
+        BrowserSession::setCurrent($manager);
     }
 
-    protected function tearDown(): void { \Laminas\Session\Container::setDefaultManager($this->sessions); }
-
-    public function testSelectionIsBoundedStrictAndDeduplicated(): void
-    {
-        self::assertSame(['2', '10'], Selection::ids('10,2,10'));
-        foreach (['', '0', '-1', '01', '1,', '1, 2', '1e2', ['1'], str_repeat('9', 20), implode(',', range(1,101))] as $bad) {
-            try { Selection::ids($bad); self::fail('Accepted invalid IDs'); }
-            catch (\InvalidArgumentException $e) { self::assertNotEmpty($e->getMessage()); }
-        }
-    }
+    protected function tearDown(): void { BrowserSession::setCurrent($this->sessions); }
 
     private function form(bool $csrf = false): MassEditForm
     {

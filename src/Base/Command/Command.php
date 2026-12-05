@@ -121,7 +121,7 @@ abstract class Command extends \Symfony\Component\Console\Command\Command implem
         $this->isTestMode = $isTestMode;
     }
     
-    protected function configure()
+    protected function configure(): void
     {
         $this->addOption('no-output', null, \Symfony\Component\Console\Input\InputOption::VALUE_OPTIONAL, "Turn off all output data", false);
     }
@@ -134,65 +134,51 @@ abstract class Command extends \Symfony\Component\Console\Command\Command implem
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $isDebug = $this->getIsDebug();
-        $isTestMode = $this->getIsTestMode();
-        $memoryLimit = $this->getMemoryLimit();
-        
-        // ustawienie limitu pamięci
-        ini_set("memory_limit", $memoryLimit);
-        
-        // zalogowanie jako domyślny użytkownik wirtualny
+        ini_set('memory_limit', $this->getMemoryLimit());
         $this->loginAsVirtualUser();
-        
-        if ($isDebug) {
-            // włącz raportowanie błędów
-            $this->setDebugMode();
-        }
-        
-        $noOutput = !empty($input->getOption('no-output'));
-        
+        if ($this->getIsDebug()) $this->setDebugMode();
+
         $command = $input->getArgument('command');
-        
-        if ($this->isExecuting($command) && !$isTestMode) {
-            throw new \Exception(sprintf("Komenda %s jest obecnie w trakcie wykonywania", $command));
-        }
-        
-        $this->setCommandExecuting($command);
-        
-        $this->logMessage(sprintf("Rozpoczęto przetwarzanie komendy: %s", $command), \Base\Logger\Logger::MESSAGE_INFO);
-        
+        if (!$this->beginRun($command)) return 0;
         try {
-            $startTime = microtime(true);
-            
-            $output->writeln(sprintf("Czas rozpoczęcia %s", date('Y-m-d H:i:s')));
-            
+            $start = microtime(true);
+            $this->logMessage(sprintf('Rozpoczęto przetwarzanie komendy: %s', $command), \Base\Logger\Logger::MESSAGE_INFO);
+            $output->writeln(sprintf('Czas rozpoczęcia %s', date('Y-m-d H:i:s')));
             $this->executeAction($input, $output);
-            
-            $output->writeln(sprintf("Czas zakończenia %s", date('Y-m-d H:i:s')));
-            
-            $this->setCommandMessage($command);
-            
-            $endTime = microtime(true);
-            
-            if (!$noOutput) {
-                $output->writeln("");
-                $output->writeln(sprintf("Czas wykonywania: %s sec", number_format($endTime - $startTime, 6, '.', '')));
-                $output->writeln("");
-            }
-            
-            $this->logMessage(sprintf("Czas wykonywania: %s sec", number_format($endTime - $startTime, 6, '.', '')), \Base\Logger\Logger::MESSAGE_INFO);
-        } catch (\Exception $e) {
-            $this->setCommandError($command, $e->getMessage());
-            $this->logMessage($e, \Base\Logger\Logger::MESSAGE_ERROR);
+            $output->writeln(sprintf('Czas zakończenia %s', date('Y-m-d H:i:s')));
+            $duration = sprintf("Czas wykonywania: %s sec", number_format(microtime(true) - $start, 6, '.', ''));
+            if (!$input->getOption('no-output')) $output->writeln(['', $duration, '']);
+            $this->logMessage($duration, \Base\Logger\Logger::MESSAGE_INFO);
+        } catch (\Throwable $error) {
+            $this->finishRun($command, $error);
+            $this->logMessage(sprintf("Błąd komendy %s (%s)", $command, $error::class), \Base\Logger\Logger::MESSAGE_ERROR);
+            return 1;
         }
-
-        $this->setCommandExecuted($command);
-        
-        $this->logMessage(sprintf("Zakończono przetwarzanie komendy: %s", $command), \Base\Logger\Logger::MESSAGE_INFO);
-
+        $this->finishRun($command, null);
+        $this->logMessage(sprintf('Zakończono przetwarzanie komendy: %s', $command), \Base\Logger\Logger::MESSAGE_INFO);
         return 0;
     }
-    
+
+    /** Return false when a consumer's worker lock makes this invocation a no-op. */
+    protected function beginRun(string $command): bool
+    {
+        if ($this->isExecuting($command) && !$this->getIsTestMode()) {
+            throw new \RuntimeException(sprintf('Komenda %s jest obecnie w trakcie wykonywania', $command));
+        }
+        $this->setCommandExecuting($command);
+        return true;
+    }
+
+    protected function finishRun(string $command, ?\Throwable $error): void
+    {
+        if ($error !== null) {
+            $this->setCommandError($command, 'Błąd wykonania komendy.');
+            return;
+        }
+        $this->setCommandMessage($command);
+        $this->setCommandExecuted($command);
+    }
+
     /**
      * Pobierz obiekt modelu, w którym przechowywane są wykonywane akcje cron
      * @return \Base\Db\Table\AbstractModel
@@ -338,6 +324,8 @@ abstract class Command extends \Symfony\Component\Console\Command\Command implem
         
         $this->updateCommandRow($row->id, [
             $this->getMappedColumnName('id_status') => self::STATUS_ERROR,
+            $this->getMappedColumnName('is_executed') => '0',
+            $this->getMappedColumnName('execution_end_date') => new \Laminas\Db\Sql\Expression('NOW()'),
             $this->getMappedColumnName('message') => $message,
         ]);
     }
@@ -396,8 +384,8 @@ abstract class Command extends \Symfony\Component\Console\Command\Command implem
     {
         $authManager = $this->getServiceManager()->get(\Base\Services\Auth\AuthManager::class);
         /* @var $authManager \Base\Services\Auth\AuthManager */
-        $authenticationService = $this->getServiceManager()->get(\Laminas\Authentication\AuthenticationService::class);
-        /* @var $authenticationService \Laminas\Authentication\AuthenticationService */
+        $authenticationService = $this->getServiceManager()->get(\Base\Services\Auth\AuthenticationService::class);
+        /* @var $authenticationService \Base\Services\Auth\AuthenticationService */
         $adapter = $authenticationService->getAdapter();
         /* @var $adapter \Base\Services\Auth\AuthAdapter */
         

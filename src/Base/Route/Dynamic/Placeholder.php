@@ -377,28 +377,12 @@ class Placeholder
         return $return;
     }
     
-    /**
-     * Pobierz adapter cache
-     * @return \Laminas\Cache\Storage\Adapter\AbstractAdapter|null
-     */
     protected function getStorage()
     {
-        $cache = null;
-        
-        $dynamicRoute = \Base\Route\DynamicRoute::getInstance();
-        /* @todo Do ogarnięcia w inny sposób */
-        $serviceManager = $dynamicRoute->getServiceManager();
-        
-        if ($serviceManager instanceof \Laminas\ServiceManager\ServiceManager) {
-            $storageFactory = $serviceManager->get(\Laminas\Cache\Service\StorageAdapterFactoryInterface::class);
-            /* @var $storageFactory \Laminas\Cache\Service\StorageAdapterFactory */
-
-            $config = $serviceManager->get('Config')['cache'];
-
-            $cache = $storageFactory->createFromArrayConfiguration($config);
-        }
-        
-        return $cache;
+        $services = Routes::getInstance()->getServiceManager();
+        return $services instanceof \Laminas\ServiceManager\ServiceManager
+            ? \Base\Cache\StorageProvider::get($services)
+            : null;
     }
     
     protected function getStorageKeyName()

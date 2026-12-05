@@ -1,9 +1,7 @@
 <?php
 namespace Base\View\Helper;
 
-use Laminas\View\Helper\AbstractHelper;
-
-class Access extends AbstractHelper
+class Access
 {
     protected $rbacManager;
     

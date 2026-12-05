@@ -26,8 +26,8 @@ class AuthManager extends AbstractLogic
     {
         $serviceManager = $this->getServiceManager();
         
-        $authenticationService = $serviceManager->get(\Laminas\Authentication\AuthenticationService::class);
-        /* @var $authenticationService \Laminas\Authentication\AuthenticationService */
+        $authenticationService = $serviceManager->get(\Base\Services\Auth\AuthenticationService::class);
+        /* @var $authenticationService \Base\Services\Auth\AuthenticationService */
         $defaultAdapter = $authenticationService->getAdapter();
         /* @var $defaultAdapter \Base\Services\Auth\AbstractAuthAdapter */
         
@@ -43,7 +43,10 @@ class AuthManager extends AbstractLogic
         
         $adapter = new $className();
         /* @var $adapter \Base\Services\Auth\OAuth\AbstractOAuth */
-        $adapter->setPropertiesValues($defaultAdapter->getPropertiesValues());
+        $properties = $defaultAdapter->getPropertiesValues();
+        // A provider starts a new authentication attempt. Assigning even a null user row reloads it from storage.
+        unset($properties['userRow'], $properties['login'], $properties['password']);
+        $adapter->setPropertiesValues($properties);
         
         return $adapter;
     }
@@ -81,8 +84,8 @@ class AuthManager extends AbstractLogic
             $data = $data->getData();
         }
         
-        $authenticationService = $serviceManager->get(\Laminas\Authentication\AuthenticationService::class);
-        /* @var $authenticationService \Laminas\Authentication\AuthenticationService */
+        $authenticationService = $serviceManager->get(\Base\Services\Auth\AuthenticationService::class);
+        /* @var $authenticationService \Base\Services\Auth\AuthenticationService */
         $adapter = $authenticationService->getAdapter();
         /* @var $adapter \Base\Services\Auth\AbstractAuthAdapter */
         
@@ -100,7 +103,7 @@ class AuthManager extends AbstractLogic
         
         $result = $authenticationService->authenticate();
         
-        if ($result->getCode() !== \Laminas\Authentication\Result::SUCCESS) {
+        if ($result->getCode() !== \Base\Services\Auth\Result::SUCCESS) {
             throw new \Exception(implode(', ', $result->getMessages()));
         }
     }
@@ -108,8 +111,8 @@ class AuthManager extends AbstractLogic
     public function logout()
     {
         $serviceManager = $this->getServiceManager();
-        $authenticationService = $serviceManager->get(\Laminas\Authentication\AuthenticationService::class);
-        /* @var $authenticationService \Laminas\Authentication\AuthenticationService */
+        $authenticationService = $serviceManager->get(\Base\Services\Auth\AuthenticationService::class);
+        /* @var $authenticationService \Base\Services\Auth\AuthenticationService */
         $adapter = $authenticationService->getAdapter();
         /* @var $adapter \Base\Services\Auth\AbstractAuthAdapter */
         
@@ -125,8 +128,8 @@ class AuthManager extends AbstractLogic
     public function createPassword($password)
     {
         $serviceManager = $this->getServiceManager();
-        $authenticationService = $serviceManager->get(\Laminas\Authentication\AuthenticationService::class);
-        /* @var $authenticationService \Laminas\Authentication\AuthenticationService */
+        $authenticationService = $serviceManager->get(\Base\Services\Auth\AuthenticationService::class);
+        /* @var $authenticationService \Base\Services\Auth\AuthenticationService */
         $adapter = $authenticationService->getAdapter();
         /* @var $adapter \Base\Services\Auth\AuthAdapter */
         
@@ -145,8 +148,8 @@ class AuthManager extends AbstractLogic
             $data = $data->getData();
         }
         
-        $authenticationService = $serviceManager->get(\Laminas\Authentication\AuthenticationService::class);
-        /* @var $authenticationService \Laminas\Authentication\AuthenticationService */
+        $authenticationService = $serviceManager->get(\Base\Services\Auth\AuthenticationService::class);
+        /* @var $authenticationService \Base\Services\Auth\AuthenticationService */
         $adapter = $authenticationService->getAdapter();
         /* @var $adapter \Base\Services\Auth\AuthAdapter */
 
@@ -170,8 +173,8 @@ class AuthManager extends AbstractLogic
     public function filterAccess($routeName, $actionName)
     {
         $return = self::ACCESS_DENIED;
-        $auth = $this->getServiceManager()->get(\Laminas\Authentication\AuthenticationService::class);
-        /* @var $auth \Laminas\Authentication\AuthenticationService */
+        $auth = $this->getServiceManager()->get(\Base\Services\Auth\AuthenticationService::class);
+        /* @var $auth \Base\Services\Auth\AuthenticationService */
         $identity = $auth->getIdentity();
         
         $rbacManager = $this->getServiceManager()->get(\Base\Services\Rbac\RbacManager::class);
@@ -191,11 +194,11 @@ class AuthManager extends AbstractLogic
     
     /**
      * Pobierz obiekt sesji przechowujący dane managera autoryzacji
-     * @return \Laminas\Session\Container
+     * @return \Laminas\Stdlib\ArrayObject
      */
     protected function getStorageContainer()
     {
-        $container = new \Laminas\Session\Container(get_class($this));
+        $container = \Base\Session\BrowserSession::current()->bag(get_class($this));
 
         return $container;
     }

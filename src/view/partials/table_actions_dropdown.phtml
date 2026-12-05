@@ -2,6 +2,7 @@
 $content = $content ?? $this->partial('base/table_actions', [
     'actions' => $actions, 'row' => $row, 'items_only' => true,
     'default_action' => $default_action ?? null,
+    'row_action_url' => $row_action_url ?? null, 'action_modals' => $action_modals ?? null,
     'require_base_privilege' => $require_base_privilege ?? false,
 ]);
 if (trim(strip_tags($content)) === '') return;

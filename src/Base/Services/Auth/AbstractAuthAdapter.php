@@ -3,11 +3,10 @@
 namespace Base\Services\Auth;
 
 use Base\Db\Table\AbstractModel;
-use Laminas\Authentication\Adapter\AdapterInterface;
 use Laminas\Crypt\Password\PasswordInterface;
 use Laminas\ServiceManager\ServiceManager;
 
-abstract class AbstractAuthAdapter implements AdapterInterface
+abstract class AbstractAuthAdapter
 {
     use \Base\Traits\ServiceManagerTrait;
     
@@ -199,6 +198,9 @@ abstract class AbstractAuthAdapter implements AdapterInterface
 
     public function getCryptClass()
     {
+        if ($this->cryptClass === \Laminas\Crypt\Password\Bcrypt::class && !class_exists($this->cryptClass)) {
+            return Bcrypt::class;
+        }
         return $this->cryptClass;
     }
 
@@ -253,6 +255,14 @@ abstract class AbstractAuthAdapter implements AdapterInterface
 
     public function setUserRow($userRow)
     {
+        if ($this->accountReader !== null) {
+            $this->userRow = $this->accountReader->byId((int) $userRow->id);
+            if ($this->userRow === null) {
+                throw new \RuntimeException('Account no longer available');
+            }
+            return;
+        }
+
         $model = $this->getModel();
         $primaryKey = $model->getPrimaryKey();
 
@@ -308,7 +318,7 @@ abstract class AbstractAuthAdapter implements AdapterInterface
     }
 
     /**
-     * @return PasswordInterface
+     * @return PasswordInterface|Bcrypt
      * @throws \Exception
      */
     public function getCrypt()
@@ -321,7 +331,7 @@ abstract class AbstractAuthAdapter implements AdapterInterface
 
         $crypt = new $cryptClass();
 
-        if (!$crypt instanceof PasswordInterface) {
+        if (!$crypt instanceof Bcrypt && !$crypt instanceof PasswordInterface) {
             throw new \Exception(sprintf('Crypt method has to implement %s', PasswordInterface::class));
         }
 
@@ -423,8 +433,51 @@ abstract class AbstractAuthAdapter implements AdapterInterface
     
     abstract public function logout();
     
+    protected function persistRegistration(array $data): object
+    {
+        $registered = function (object $row): void {
+            $this->setUserRow($row);
+            $this->callEvent(self::EVENT_REGISTER_SUCCESS);
+        };
+        if ($this->accountReader instanceof AccountWriter) {
+            return $this->accountReader->register($data, $registered);
+        }
+        $model = $this->getModel();
+        $entity = $model->getEntity();
+        $entity->exchangeArray($data);
+        $connection = $this->getServiceManager()->get('main')->getDriver()->getConnection();
+        $connection->beginTransaction();
+        try {
+            $row = $this->getUserByIdRow($model->createRow($entity));
+            $registered($row);
+            $connection->commit();
+            return $row;
+        } catch (\Throwable $error) {
+            $connection->rollback();
+            throw $error;
+        }
+    }
+
+    protected ?AccountReader $accountReader = null;
+
+    // AuthManager copies adapter properties when building the Google adapter.
+    public function setAccountReader(?AccountReader $reader): void
+    {
+        $this->accountReader = $reader;
+    }
+
+    public function getAccountReader(): ?AccountReader
+    {
+        return $this->accountReader;
+    }
+
     protected function getUserByLoginRow($login)
     {
+        if ($this->accountReader !== null) {
+            return is_string($login)
+                ? $this->accountReader->byLogin($login, $this->getLoginColumnName(), $this->getRowPreConditions())
+                : null;
+        }
         $model = $this->getModel();
         
         if (!$model instanceof AbstractModel) {
@@ -445,6 +498,9 @@ abstract class AbstractAuthAdapter implements AdapterInterface
     
     protected function getUserByIdRow($id)
     {
+        if ($this->accountReader !== null) {
+            return $this->accountReader->byId((int) $id);
+        }
         $model = $this->getModel();
         
         if (!$model instanceof AbstractModel) {
@@ -463,13 +519,13 @@ abstract class AbstractAuthAdapter implements AdapterInterface
     
     /**
      * Pobierz obiekt sesji przechowujący dane adaptera
-     * @return \Laminas\Session\Container
+     * @return \Laminas\Stdlib\ArrayObject
      */
     protected function getStorageContainer()
     {
         $containerName = $this->getStorageContainerName();
 
-        $container = new \Laminas\Session\Container($containerName);
+        $container = \Base\Session\BrowserSession::current()->bag($containerName);
 
         return $container;
     }
@@ -479,9 +535,6 @@ abstract class AbstractAuthAdapter implements AdapterInterface
      */
     protected function clearStorageCondainerData()
     {
-        $container = $this->getStorageContainer();
-        $name = $container->getName();
-        
-        $container->getManager()->getStorage()->clear($name);
+        \Base\Session\BrowserSession::current()->clear($this->getStorageContainerName());
     }
 }

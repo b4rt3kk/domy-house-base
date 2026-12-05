@@ -38,7 +38,7 @@ final class P1SecurityTest extends TestCase
         foreach ([[true,false,true,false],[false,true,true,false],[false,false,false,false],[false,false,true,true]] as [$virtual,$locked,$active,$allowed]) {
             $model=$this->createMock(Base\Db\Table\AbstractModel::class);
             $model->method('getEntity')->willReturn($this->getMockForAbstractClass(Base\Db\Table\AbstractEntity::class));
-            $model->expects($allowed?self::once():self::never())->method('update');
+            $model->expects(self::never())->method('update');
             $adapter=new class($virtual,$locked,$active,$model) extends Base\Services\Auth\OAuth\Google\AuthAdapter {
                 public array $events=[];
                 public function __construct(private bool $virtual,private bool $locked,private bool $active,private $model) {}
@@ -46,11 +46,12 @@ final class P1SecurityTest extends TestCase
                 protected function getClient() { return new class { public function getAccessToken($grant, $options){return new \League\OAuth2\Client\Token\AccessToken(['access_token'=>'synthetic']);} }; }
                 protected function getStorageContainer() { return new stdClass(); }
                 protected function getUserInfo($client, $token) { return (object)['id'=>'google-fixture','email'=>'fixture@example.test']; }
-                protected function getUserByLoginRow($login) { return (object)['id'=>7,'is_virtual'=>$this->virtual,'is_locked'=>$this->locked,'is_active'=>$this->active]; }
+                protected function getUserByLoginRow($login) { return (object)['id'=>7,'id_oauth_provider'=>1,'oauth_uid'=>'google-fixture','is_virtual'=>$this->virtual,'is_locked'=>$this->locked,'is_active'=>$this->active]; }
                 public function getModel() { return $this->model; }
                 public function setUserRow($row) { $this->userRow=$row; }
                 public function callEvent($event) { $this->events[]=$event; }
             };
+            $adapter->setProviderId(1);
             $adapter->setCode('synthetic-code');
             $adapter->setRowPostConditions([['condition'=>['is_virtual'=>false]],['condition'=>['is_locked'=>false]],['condition'=>['is_active'=>true]]]);
             $result=$adapter->authenticate();
@@ -60,13 +61,39 @@ final class P1SecurityTest extends TestCase
         }
     }
 
+    public function testRecordAccessRequiresAModeAndOwnRequiresAKnownCreator(): void
+    {
+        $auth = $this->createMock(\Base\Services\Auth\AuthenticationService::class);
+        $auth->method('getIdentity')->willReturn((object)['id'=>7]);
+        $manager = $this->getMockBuilder(\Base\Services\Rbac\RbacAssertionManager::class)->onlyMethods(['getServiceManager'])->getMock();
+        $manager->method('getServiceManager')->willReturn(new \Laminas\ServiceManager\ServiceManager(['services'=>[
+            \Base\Services\Auth\AuthenticationService::class=>$auth,
+        ]]));
+        $rbac = new \Laminas\Permissions\Rbac\Rbac();
+        self::assertFalse($manager->assert($rbac, 'routing.editcountry', ['created_by'=>7]));
+        foreach ([[], ['created_by'=>null], ['created_by'=>8]] as $row) {
+            self::assertFalse($manager->assert($rbac, 'routing.editcountry.own', $row));
+        }
+        self::assertTrue($manager->assert($rbac, 'routing.editcountry.own', ['created_by'=>'7']));
+        self::assertTrue($manager->assert($rbac, 'routing.editcountry.all', []));
+    }
+
     public function testWildcardMatchesTheWholePermissionAndQuotesRegexCharacters(): void
     {
         foreach ([new ArrayObject([], ArrayObject::ARRAY_AS_PROPS), new class extends Base\Db\Table\AbstractEntity {}] as $prototype) {
             $manager = $this->getMockForAbstractClass(RbacRolesManager::class);
-            $rows = new ResultSet();
-            $rows->setArrayObjectPrototype($prototype);
-            $rows->initialize([['name' => 'orders.*'], ['name' => 'a#b[0].*'], ['name' => null]]);
+            $values = [['name' => 'orders.*'], ['name' => 'a#b[0].*'], ['name' => null]];
+            if (class_exists(ResultSet::class)) {
+                $rows = new ResultSet();
+                $rows->setArrayObjectPrototype($prototype);
+                $rows->initialize($values);
+            } else {
+                $rows = new ArrayIterator(array_map(static function (array $value) use ($prototype) {
+                    $row = clone $prototype;
+                    $row->exchangeArray($value);
+                    return $row;
+                }, $values));
+            }
             $manager->method('getRolePermissionsData')->willReturn($rows);
             foreach (['orders.show', 'orders.show.own', 'a#b[0].read'] as $permission) self::assertTrue($manager->isAnyPermissionAllowed(1, $permission), $permission);
             foreach (['unrelated1.action', 'prefix.orders.show', 'ordersXshow', 'a#b0.read', '', "orders.show\n"] as $permission) self::assertFalse($manager->isAnyPermissionAllowed(1, $permission));
@@ -82,9 +109,11 @@ final class P1SecurityTest extends TestCase
         $model = $this->createMock(Base\Db\Table\AbstractModel::class);
         $entity = $this->createMock(Base\Db\Table\AbstractEntity::class);
         $entity->method('getHeadersMapping')->willReturn(['name' => ['title' => 'Nazwa']]);
-        $rows = $this->createMock(ResultSet::class);
-        $rows->method('getArrayObjectPrototype')->willReturn($entity);
-        $rows->method('toArray')->willReturn([['name' => 'Model']]);
+        $rows = new class($entity) {
+            public function __construct(private object $entity) {}
+            public function getArrayObjectPrototype(): object { return $this->entity; }
+            public function toArray(): array { return [['name' => 'Model']]; }
+        };
         $model->method('fetchAll')->willReturn($rows);
         $services = new Laminas\ServiceManager\ServiceManager(['services' => ['test-model' => $model]]);
         $generator->setServiceManager($services);

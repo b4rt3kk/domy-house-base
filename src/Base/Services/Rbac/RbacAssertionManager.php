@@ -8,8 +8,8 @@ class RbacAssertionManager extends AbstractRbacAssertionManager
     public function assert(Rbac $rbac, $permission, $params = [])
     {
         $permissionParams = $this->getPermissionParams($permission);
-        $authenticationService = $this->getServiceManager()->get(\Laminas\Authentication\AuthenticationService::class);
-        /* @var $authenticationService \Laminas\Authentication\AuthenticationService */
+        $authenticationService = $this->getServiceManager()->get(\Base\Services\Auth\AuthenticationService::class);
+        /* @var $authenticationService \Base\Services\Auth\AuthenticationService */
         $identity = $authenticationService->getIdentity();
         
         $isGranted = false;
@@ -19,11 +19,8 @@ class RbacAssertionManager extends AbstractRbacAssertionManager
                 $isGranted = true;
                 break;
             case self::MODE_OWN:
-                if (!empty($identity)) {
-                    if ($params[$this->getCreatorIdName()] == $identity->id) {
-                        $isGranted = true;
-                    }
-                }
+                $creator = $params[$this->getCreatorIdName()] ?? null;
+                $isGranted = isset($identity->id, $creator) && $creator == $identity->id;
                 break;
             default:
                 $callable = $this->getCallable($permissionParams['mode']);

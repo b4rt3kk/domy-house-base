@@ -23,6 +23,13 @@ class Dictionary extends Logic\AbstractLogic
     
     protected $namedDictionaryCallable;
     
+    private $modelDictionaryCallable;
+
+    public function setModelDictionaryCallable(callable $reader): void
+    {
+        $this->modelDictionaryCallable = $reader;
+    }
+
     protected $useCache = true;
     
     public function init()
@@ -138,20 +145,7 @@ class Dictionary extends Logic\AbstractLogic
     
     public function clearCache()
     {
-        $storage = $this->getStorage();
-        
-        try {
-            switch (get_class($storage)) {
-                case \Laminas\Cache\Storage\Adapter\Filesystem::class:
-                    $options = $storage->getOptions();
-                    /* @var $options \Laminas\Cache\Storage\Adapter\FilesystemOptions */
-
-                    $storage->flush();
-                    break;
-            }
-        } catch (\Exception $e) {
-            // tymczasowo pominięcie błędów czyszczenia cache
-        }
+        \Base\Cache\StorageProvider::invalidate($this->getStorage());
     }
         
     public function getDictionary()
@@ -167,6 +161,8 @@ class Dictionary extends Logic\AbstractLogic
         } else if (!empty($name)) {
             // jeśli określono parametr name to pobieranie wartości słownikowych na podstawie wstrzykniętego callable
             $return = $this->getNamedDictionary();
+        } else if ($this->modelDictionaryCallable !== null) {
+            $return = ($this->modelDictionaryCallable)($this);
         } else {
             $model = $this->getDictionaryModel();
             $idKey = $this->getIdKey();
@@ -268,7 +264,9 @@ class Dictionary extends Logic\AbstractLogic
     {
         $cacheKey = $this->getDictionaryName();
         
-        if (empty($cacheKey)) {
+        if (empty($cacheKey) && $this->modelDictionaryCallable !== null) {
+            $cacheKey = ['modelReader' => $this->getWhere()];
+        } elseif (empty($cacheKey)) {
             $select = $this->getSelect();
             // w przypadku gdy jest to słownik oparty o model 
             // klucz cache generowany jest na podstawie select stringa
@@ -287,19 +285,8 @@ class Dictionary extends Logic\AbstractLogic
         ]));
     }
     
-    /**
-     * Pobierz adapter cache
-     * @return \Laminas\Cache\Storage\Adapter\AbstractAdapter
-     */
     protected function getStorage()
     {
-        $storageFactory = $this->getServiceManager()->get(\Laminas\Cache\Service\StorageAdapterFactoryInterface::class);
-        /* @var $storageFactory \Laminas\Cache\Service\StorageAdapterFactory */
-        
-        $config = $this->getServiceManager()->get('Config')['cache'];
-        
-        $cache = $storageFactory->createFromArrayConfiguration($config);
-        
-        return $cache;
+        return \Base\Cache\StorageProvider::get($this->getServiceManager());
     }
 }

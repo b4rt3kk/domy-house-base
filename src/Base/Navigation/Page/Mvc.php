@@ -18,6 +18,7 @@ class Mvc extends \Laminas\Navigation\Page\Mvc
     protected $id;
     
     protected $url;
+    private ?string $resolvedHref = null;
     
     protected $attributesString;
     
@@ -45,16 +46,42 @@ class Mvc extends \Laminas\Navigation\Page\Mvc
         
         $options['params'] = $this->prepareParams($options);
         
-        $application = $this->getServiceManager()->get('Application');
-        /* @var $event \Laminas\Mvc\Application */
-        
-        $router = $application->getMvcEvent()->getRouter();
-        
-        $this->setRouter($router);
-        
         parent::__construct($options);
     }
-    
+
+    public function getRouter()
+    {
+        if (parent::getRouter() === null) {
+            $application = $this->getServiceManager()->get('Application');
+            $this->setRouter($application->getMvcEvent()->getRouter());
+        }
+        return parent::getRouter();
+    }
+
+    public function setResolvedHref(?string $href): void
+    {
+        $this->resolvedHref = $href;
+    }
+
+    public function getHref()
+    {
+        if ($this->resolvedHref !== null) return $this->resolvedHref;
+        if (parent::getRouter() === null) {
+            $services = $this->getServiceManager();
+            if ($services->has(\Base\Navigation\PathGenerator::class)) {
+                $params = (array) $this->getParams();
+                if ($this->getAction() !== null) $params['action'] = $this->getAction();
+                return $services->get(\Base\Navigation\PathGenerator::class)(
+                    $this->getRoute(), $params, ['query'=>$this->getQuery() ?? [], 'fragment'=>$this->getFragment() ?? '']
+                );
+            }
+        }
+
+        // The parent reads its router property directly when assembling the URL.
+        $this->getRouter();
+        return parent::getHref();
+    }
+
     public function getHtmlTitle()
     {
         return $this->htmlTitle;
@@ -86,14 +113,15 @@ class Mvc extends \Laminas\Navigation\Page\Mvc
      */
     public function getAttributesAsString()
     {
-        $return = null;
-        $attributes = $this->getAttributes();
-        
-        foreach ($attributes as $name => $value) {
-            $return .= $name . '="' . $value . '" ';
+        $attributes = [];
+        foreach ($this->getAttributes() as $name => $value) {
+            if (in_array($name, ['title', 'role', 'target', 'rel', 'data-bs-toggle', 'data-bs-target'], true)
+                || preg_match('/^aria-[a-z][a-z-]*$/D', $name)) {
+                $attributes[] = $name . '="' . htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"';
+            }
         }
-        
-        return $return;
+
+        return implode(' ', $attributes);
     }
 
     public function setAttributes($attributes)

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Run with a consumer's Composer autoloader supplying the Laminas dependencies.
+// Run with a consumer's Composer autoloader supplying the Base library.
 $autoload = $argv[1] ?? '';
 if (!is_file($autoload)) {
     throw new RuntimeException('Usage: php tests/image-upload.php <consumer-vendor-autoload.php>');
@@ -30,13 +30,26 @@ foreach (['webp' => 'imagewebp', 'png' => 'imagepng', 'jpeg' => 'imagejpeg'] as 
             $loaded->setLocation($path);
             if ($loaded->getMimeType() !== 'image/' . $format
                 || $loaded->getWidth() !== 24 || $loaded->getHeight() !== 24
-                || $loaded->getExtension() === '' || $loaded->getBody() !== $body) {
+                || $loaded->getExtension() !== $format || $loaded->getBody() !== $body) {
                 throw new RuntimeException('Upload metadata/body mismatch: ' . $format);
             }
         } finally {
             unlink($path);
         }
     }
+    $variant = new Base\Image();
+    $variant->setBody($body);
+    $resized = $variant->resizeImage(['target_width' => 12]);
+    $size = getimagesizefromstring($resized);
+    if ($size === false || $size[0] !== 12 || $size[1] !== 12 || $size['mime'] !== 'image/' . $format) {
+        throw new RuntimeException('Resized dimensions or MIME mismatch: ' . $format);
+    }
     echo $format . ": extensionless and named upload OK\n";
+}
+try {
+    (new Base\Image())->setBody('ordinary text');
+    throw new RuntimeException('Invalid content was accepted.');
+} catch (Exception $error) {
+    if ($error->getMessage() !== 'Treść pliku nie jest prawidłowym obrazem') throw $error;
 }
 restore_error_handler();

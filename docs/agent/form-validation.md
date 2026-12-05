@@ -64,3 +64,7 @@ wypełnione błędne wartości, zero, poprawny wybór i zachowanie wymagalności
 technicznych oraz formularzy zapisu. MVC dodatkowo testuje cały POST filtra.
 Publikacja: najpierw Base/master, następnie composer.lock MVC wskazujący SHA
 scalenia; nigdy lokalna ścieżka ani nieopublikowany commit.
+
+Nowe formularze używają PolishIdentifier i WebsiteAddress. Adaptery Laminas delegują do nich sprawdzenie sum kontrolnych i adresu. Wartości identyfikatorów pozostają tekstem, aby zachować zera początkowe.
+
+Adaptery Base dla Laminas Validator 2 i 3 deklarują tablice komunikatów i wynik logiczny. Sprawdź ich załadowanie z rzeczywistym autoloaderem konsumenta na obu wersjach. Skrypty `tests/identifiers.php` i `tests/text-security.php` sprawdzają także kody błędów, sumy kontrolne i opcje. Numer rachunku ma 26 cyfr z zachowaniem zer, a NRB i AccountNumber używają tego samego sprawdzenia modulo 97.

@@ -122,8 +122,11 @@ abstract class AbstractForm extends \Laminas\Form\Form
         $elements = $this->getElements();
         
         foreach ($elements as $element) {
-            if (in_array(get_class($element), $specialElementsTypes)) {
-                $return[] = $element;
+            foreach ($specialElementsTypes as $type) {
+                if ($element instanceof $type) {
+                    $return[] = $element;
+                    break;
+                }
             }
         }
         
@@ -138,7 +141,7 @@ abstract class AbstractForm extends \Laminas\Form\Form
         
         if ($isCsrfValidation) {
             $this->add([
-                'type' => 'csrf',
+                'type' => \Base\Form\Element\Csrf::class,
                 'name' => 'csrf',
                 'options' => [
                     'csrf_options' => [

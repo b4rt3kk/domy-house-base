@@ -6,7 +6,7 @@ class HtmlAttribute extends \Laminas\Validator\AbstractValidator
 {
     public const INVALID_CHARACTER = 'attrbiuteInvalidCharacter';
     
-    protected $messageTemplates = [
+    protected array $messageTemplates = [
         self::INVALID_CHARACTER  => "Atrybut zawiera niedozwolone znaki: %characters%",
     ];
     
@@ -15,7 +15,7 @@ class HtmlAttribute extends \Laminas\Validator\AbstractValidator
     ];
     
     /** @var string[] */
-    protected $messageVariables = [
+    protected array $messageVariables = [
         'characters' => 'characters',
     ];
     
@@ -27,9 +27,9 @@ class HtmlAttribute extends \Laminas\Validator\AbstractValidator
     
     public function __construct($options = null)
     {
-        if (is_string($options)) {
-            $this->setInvalidCharacters($options);
-        } else if (isset($options['invalidCharacters'])) {
+        if (is_string($options)) $options = ['invalidCharacters'=>$options];
+        $options = $options instanceof \Traversable ? iterator_to_array($options) : (array) $options;
+        if (isset($options['invalidCharacters'])) {
             $this->setInvalidCharacters($options['invalidCharacters']);
         }
         
@@ -68,7 +68,7 @@ class HtmlAttribute extends \Laminas\Validator\AbstractValidator
         $this->characters = $characters;
     }
     
-    public function isValid($value)
+    public function isValid($value): bool
     {
         $this->setValue($value);
         $isValid = true;

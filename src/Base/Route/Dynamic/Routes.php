@@ -11,6 +11,18 @@ class Routes
      * @var \Base\Route\Dynamic\Routes
      */
     protected static $instance;
+
+    private array $matchedParameters = [];
+
+    public function getMatchedParameters(): array
+    {
+        return $this->matchedParameters;
+    }
+
+    public function setMatchedParameters(array $parameters): void
+    {
+        $this->matchedParameters = $parameters;
+    }
     
     /**
      * Lista placeholderów obsługiwanych przez routes
@@ -238,9 +250,6 @@ class Routes
             /* @var $rowRoute Route */
             $routeString = $rowRoute->getRouteStringNormalized();
             
-            if ($_SERVER['REMOTE_ADDR'] == '46.205.211.187') {
-                //diee($params, $options, $route);
-            }
 
             // podmiana znaczników na wartości
             foreach ($params as $placeholder => $value) {
@@ -279,6 +288,38 @@ class Routes
         return $return;
     }
     
+    public function assembleMatchedPath(array $params = [], array $options = []): ?string
+    {
+        $url = null;
+
+        $route = $this->assembleRoute($params, $options);
+        /* @var $route \Base\Route\Dynamic\Route */
+
+        if (!empty($route)) {
+            // ustawienie wartości pobranych z Route
+            $assembledParams = array_merge($route->getRouteAssembledParams(), $route->getRouteParams());
+
+            $rawRouteString = $route->getRouteStringNormalized();
+            $url = '/' . $rawRouteString;
+
+            foreach ($assembledParams as $assembledParamName => $assembledParamValue) {
+                if (is_array($assembledParamValue)) {
+                    $strValue = $url;
+
+                    foreach ($assembledParamValue as $valueKey => $valueValue) {
+                        $strValue = str_replace('{' . $valueKey . '}', $valueValue, $strValue);
+                    }
+
+                    $assembledParamValue = $strValue;
+                }
+
+                $url = str_replace('{' . $assembledParamName . '}', $assembledParamValue, $url);
+            }
+        }
+
+        return $url;
+    }
+
     public function assemble($params = [], $options = [])
     {
         $return = null;
@@ -298,10 +339,6 @@ class Routes
             $values[$placeholderName] = $value;
         }
         
-        if ($_SERVER['REMOTE_ADDR'] == '46.205.211.187') {
-            //diee($values);
-            //diee($params, $options, $route);
-        }
 
         //diee($routes);
         foreach ($routes as $route) {
@@ -438,20 +475,9 @@ class Routes
         return $return;
     }
     
-    /**
-     * Pobierz adapter cache
-     * @return \Laminas\Cache\Storage\Adapter\AbstractAdapter
-     */
     protected function getStorage()
     {
-        $storageFactory = $this->getServiceManager()->get(\Laminas\Cache\Service\StorageAdapterFactoryInterface::class);
-        /* @var $storageFactory \Laminas\Cache\Service\StorageAdapterFactory */
-        
-        $config = $this->getServiceManager()->get('Config')['cache'];
-        
-        $cache = $storageFactory->createFromArrayConfiguration($config);
-        
-        return $cache;
+        return \Base\Cache\StorageProvider::get($this->getServiceManager());
     }
     
     protected function getCachePrefix()

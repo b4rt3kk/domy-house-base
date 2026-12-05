@@ -136,65 +136,64 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
         $validState = $this->consumeState();
         if (!is_string($code) || $code === '' || !$validState) {
             $this->callEvent(self::EVENT_LOGIN_FAILED);
-            return new \Laminas\Authentication\Result(\Laminas\Authentication\Result::FAILURE, null, ['Invalid OAuth response']);
+            return new \Base\Services\Auth\Result(\Base\Services\Auth\Result::FAILURE, null, ['Invalid OAuth response']);
         }
         $client = $this->getClient();
         $token = $client->getAccessToken('authorization_code', ['code' => $code]);
-        $storageContainer->token = $token->getToken();
-        $userInfo = $this->getUserInfo($client, $token);
+        $owner = $this->getUserInfo($client, $token);
+        if ((int) $this->getProviderId() < 1 || !is_string($owner->id ?? null) || $owner->id === '' || strlen($owner->id) > 255) {
+            return $this->invalidAccount();
+        }
 
-        if ($userInfo) {
-            if (empty($userInfo->email)) {
-                throw new \Exception("Nie udało się pobrać adresu email");
-            }
-
-            if (empty($userInfo->id)) {
-                throw new \Exception("Nie udało się pobrać id");
-            }
-
-            $rowUser = $this->getUserByLoginRow($userInfo->email);
-
-            $model = $this->getModel();
-            $table = $model->getEntity();
-
-            if (!empty($rowUser)) {
-                if ($rowUser->{$this->getIsVirtualColumnName()}) {
-                    $this->callEvent(self::EVENT_LOGIN_FAILED);
-                    return new \Laminas\Authentication\Result(\Laminas\Authentication\Result::FAILURE, null, ['Invalid credentials']);
-                }
-                foreach ($this->getRowPostConditions() as $condition) {
-                    foreach ($condition['condition'] as $column => $value) {
-                        if ($rowUser->{$column} !== $value) {
-                            $this->callEvent(self::EVENT_LOGIN_FAILED);
-                            return new \Laminas\Authentication\Result(\Laminas\Authentication\Result::FAILURE, null, ['Invalid credentials']);
-                        }
-                    }
-                }
-                $this->setUserRow($rowUser);
-
-                // użytkownik o tym adresie email już istnieje
-                $data = [
-                    $this->getProviderColumnName() => $this->getProviderId(),
-                    $this->getUidColumnName() => $userInfo->id,
-                ];
-
-                $model->update($data, ['id' => $rowUser->id]);
-
-                $result = new \Laminas\Authentication\Result(\Laminas\Authentication\Result::SUCCESS, $rowUser, ['Authenticated successfully']);
-                $this->callEvent(self::EVENT_LOGIN_SUCCESS);
-
-                return $result;
-            } else {
-                // użytkownik nie istnieje
-                // przypisanie pobranych danych
-                $this->setLogin($userInfo->email);
-                $this->setUid($userInfo->id);
-                // rejestracja nowego użytkownika
-                return $this->register();
+        $accounts = $this->getAccountReader();
+        $email = is_string($owner->email ?? null) ? $owner->email : '';
+        $verified = ($owner->verified ?? false) === true && filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+        $domain = $owner->hostedDomain ?? '';
+        $authoritative = $verified && (str_ends_with(strtolower($email), '@gmail.com')
+            || (is_string($domain) && trim($domain) !== ''));
+        if ($accounts instanceof \Base\Services\Auth\GoogleAccounts) {
+            $row = $accounts->resolveGoogle((int) $this->getProviderId(), $owner->id, $email, $verified, $authoritative);
+        } else {
+            // Older consumers without an atomic link store may only use an established binding.
+            $row = $email === '' ? null : $this->getUserByLoginRow($email);
+            if (!$row || (string) $row->{$this->getProviderColumnName()} !== (string) $this->getProviderId()
+                || (string) $row->{$this->getUidColumnName()} !== $owner->id) {
+                return $this->invalidAccount();
             }
         }
+
+        if ($row === null) {
+            if (!$verified) {
+                return $this->invalidAccount();
+            }
+            $this->setLogin($email);
+            $this->setUid($owner->id);
+            $result = $this->register();
+        } else {
+            if ($row->{$this->getIsVirtualColumnName()}) {
+                return $this->invalidAccount();
+            }
+            foreach ($this->getRowPostConditions() as $condition) {
+                foreach ($condition['condition'] as $column => $value) {
+                    if ($row->{$column} !== $value) {
+                        return $this->invalidAccount();
+                    }
+                }
+            }
+            $this->setUserRow($row);
+            $this->callEvent(self::EVENT_LOGIN_SUCCESS);
+            $result = new \Base\Services\Auth\Result(\Base\Services\Auth\Result::SUCCESS, $row, ['Authenticated successfully']);
+        }
+        $storageContainer->token = $token->getToken();
+        return $result;
     }
-    
+
+    private function invalidAccount(): \Base\Services\Auth\Result
+    {
+        $this->callEvent(self::EVENT_LOGIN_FAILED);
+        return new \Base\Services\Auth\Result(\Base\Services\Auth\Result::FAILURE, null, ['Invalid credentials']);
+    }
+
     public function register()
     {
         $loginColumn = $this->getLoginColumnName();
@@ -211,45 +210,16 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
             throw new \Exception('User already exists');
         }
         
-        $remoteAddress = new \Laminas\Http\PhpEnvironment\RemoteAddress();
-        
-        $model = $this->getModel();
-        $table = $model->getEntity();
-        
         $data = array_merge($this->getAdditionalData(), [
             $loginColumn => $login,
             $this->getProviderColumnName() => $this->getProviderId(),
             $this->getUidColumnName() => $this->getUid(),
-            'register_ip_address' => $remoteAddress->getIpAddress(),
+            'register_ip_address' => $_SERVER['REMOTE_ADDR'] ?? null,
         ]);
         
-        $table->exchangeArray($data);
-        
-        $adapter = $this->getServiceManager()->get('main');
-        /* @var $adapter \Laminas\Db\Adapter\Adapter */
-
-        $adapter->getDriver()->getConnection()->beginTransaction();
-        
-        try {
-            $id = $model->createRow($table);
-
-            $row = $this->getUserByIdRow($id);
-
-            $this->setUserRow($row);
-
-            $this->callEvent(self::EVENT_REGISTER_SUCCESS);
-            
-            $adapter->getDriver()->getConnection()->commit();
-            
-            $result = new \Laminas\Authentication\Result(\Laminas\Authentication\Result::SUCCESS, $row, ['Authenticated successfully']);
-            
-            $this->callEvent(self::EVENT_LOGIN_SUCCESS);
-
-            return $result;
-        } catch (\Exception $e) {
-            $adapter->getDriver()->getConnection()->rollback();
-            throw $e;
-        }
+        $row = $this->persistRegistration($data);
+        $this->callEvent(self::EVENT_LOGIN_SUCCESS);
+        return new \Base\Services\Auth\Result(\Base\Services\Auth\Result::SUCCESS, $row, ['Authenticated successfully']);
     }
     
     public function logout()
@@ -295,6 +265,8 @@ class AuthAdapter extends \Base\Services\Auth\OAuth\AbstractOAuth
     protected function getUserInfo($client, $token)
     {
         $owner = $client->getResourceOwner($token);
-        return (object) ['id' => $owner->getId(), 'email' => $owner->getEmail()];
+        $claims = $owner->toArray();
+        return (object) ['id' => $claims['sub'] ?? null, 'email' => $claims['email'] ?? null,
+            'verified' => $claims['email_verified'] ?? false, 'hostedDomain' => $claims['hd'] ?? null];
     }
 }

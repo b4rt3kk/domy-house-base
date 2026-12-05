@@ -6,15 +6,15 @@ $brandIcon = $navbar->getBrandIcon();
 <nav class="navbar navbar-expand-lg navbar-light bg-light">
     <div class="container-fluid">
         <?php if (!empty($brandIcon)) : ?>
-        <a class="navbar-brand" href="<?php echo $this->url($brandIcon->getRouteName(), array_merge($brandIcon->getParams(), ['action' => $brandIcon->getAction()])); ?>">
+        <a class="navbar-brand" href="<?php echo $this->escapeHtmlAttr($this->url($brandIcon->getRouteName(), array_merge($brandIcon->getParams(), ['action' => $brandIcon->getAction()]))); ?>">
             <img 
-                src="<?php echo $brandIcon->getSrc(); ?>" 
-                alt="<?php echo $brandIcon->getTitle(); ?>" 
-                width="<?php echo $brandIcon->getWidth(); ?>" 
-                height="<?php echo $brandIcon->getHeight(); ?>" 
+                src="<?php echo $this->escapeHtmlAttr(\Base\Navigation\MenuLink::href($brandIcon->getSrc())); ?>"
+                alt="<?php echo $this->escapeHtmlAttr((string) $brandIcon->getTitle()); ?>"
+                width="<?php echo $this->escapeHtmlAttr((string) $brandIcon->getWidth()); ?>"
+                height="<?php echo $this->escapeHtmlAttr((string) $brandIcon->getHeight()); ?>"
                 class="d-inline-block align-text-top"
             />
-            <?php echo $brandIcon->getTitle(); ?>
+            <?php echo $this->escapeHtml((string) $brandIcon->getTitle()); ?>
         </a>
         <?php endif; ?>
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
@@ -31,10 +31,10 @@ $brandIcon = $navbar->getBrandIcon();
                 <li class="nav-item <?php echo $hasChildrens ? 'dropdown' : ''; ?>">
                     <a 
                         class="nav-link <?php echo $hasChildrens ? 'dropdown-toggle' : ''; ?>" 
-                        href="<?php echo $this->url($page->getRoute(), ['action' => $page->getAction()]); ?>"
+                        href="<?php echo $this->escapeHtmlAttr($this->url($page->getRoute(), ['action' => $page->getAction()])); ?>"
                         <?php echo $hasChildrens ? 'data-bs-toggle="dropdown"' : ''; ?>
                     >
-                        <?php echo $page->getLabel(); ?>
+                        <?php echo $this->escapeHtml((string) $page->getLabel()); ?>
                         <?php echo $page->renderBadge(); ?>
                     </a>
                     <?php if ($hasChildrens) : ?>

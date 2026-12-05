@@ -41,3 +41,7 @@ Walidacja z MVC: `AdminRowActionsViewTest`, `AdminRecordPreviewTest` oraz
 Test przeglądarkowy używa rzeczywistych partiali i Bootstrap 5 przy czterech
 szerokościach; nie wymaga publikowania Base ani edycji vendor. Po akceptacji
 opublikuj Base, następnie odśwież `composer.lock` MVC do dokładnej rewizji.
+
+W rendererze bez kontrolera MVC przekaż `tableOptions.rowActionUrl` dla docelowych adresów oraz kolekcję `actionModals` (`ArrayObject`) do potwierdzeń tej strony. Layout renderuje zebraną kolekcję po treści. Te opcje korzystają z tych samych warunków wiersza i uprawnień co klasyczna tabela. Identyfikator tytułu potwierdzenia jest powiązany z konkretnym modalem.
+
+- Gdy konsument PSR-7 przekazuje `page_navigation`, może podać `resolvedHref` obliczone przez jego generator nazwanych tras. To usuwa zależność od instancji Application podczas renderowania wspólnego paska akcji.

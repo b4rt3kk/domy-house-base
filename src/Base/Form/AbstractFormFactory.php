@@ -1,12 +1,12 @@
 <?php
 namespace Base\Form;
 
-use Interop\Container\ContainerInterface;
+use Psr\Container\ContainerInterface;
 use Laminas\ServiceManager\Factory\AbstractFactoryInterface;
 
 class AbstractFormFactory implements AbstractFactoryInterface
 {
-    public function canCreate(ContainerInterface $container, $requestedName)
+    public function canCreate(ContainerInterface $container, $requestedName): bool
     {
         $return = false;
         
@@ -17,7 +17,7 @@ class AbstractFormFactory implements AbstractFactoryInterface
         return $return;
     }
     
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): object
     {
         $class = new $requestedName();
         /* @var $class \Base\Form\AbstractForm */

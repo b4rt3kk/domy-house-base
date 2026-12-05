@@ -1,9 +1,7 @@
 <?php
 namespace Base\View\Helper;
 
-use Laminas\View\Helper\AbstractHelper;
-
-class Dictionary extends AbstractHelper
+class Dictionary
 {
     use \Base\Traits\ServiceManagerTrait;
     
@@ -53,6 +51,6 @@ class Dictionary extends AbstractHelper
             $dictionaryValues = $dictionary->getDictionary();
         }
 
-        return $dictionaryValues[$value] ?? $value;
+        return $dictionaryValues[$value ?? ''] ?? $value;
     }
 }

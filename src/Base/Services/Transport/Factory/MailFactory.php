@@ -7,8 +7,7 @@
  */
 namespace Base\Services\Transport\Factory;
 
-use Interop\Container\ContainerInterface;
-use Laminas\Authentication\AuthenticationService;
+use Psr\Container\ContainerInterface;
 use Laminas\ServiceManager\Factory\FactoryInterface;
 
 abstract class MailFactory implements FactoryInterface
@@ -19,7 +18,7 @@ abstract class MailFactory implements FactoryInterface
      * @param array $options
      * @return \Base\Services\Transport\Mail
      */
-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
+    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null): object
     {
         $mail = new \Base\Services\Transport\Mail();
         $mail->setServiceManager($container);

@@ -11,13 +11,13 @@ class ImageAspectRatio extends AbstractValidator
     public const INVALID_RATIO     = 'invalidRatio';
     public const INVALID_OPTION    = 'invalidOption';
 
-    protected $messageTemplates = [
+    protected array $messageTemplates = [
         self::INVALID_IMAGE  => "Nie można odczytać obrazu.",
         self::INVALID_RATIO  => "Obraz musi mieć proporcje %expected% (szer.:wys.), wykryto: %actual%",
         self::INVALID_OPTION => "Opcja 'ratio' ma nieprawidłowy format. Oczekiwany format: 'x:y' (np. '1:1' lub '16:9').",
     ];
 
-    protected $messageVariables = [
+    protected array $messageVariables = [
         'expected' => 'expectedLabel',
         'actual'   => 'actualLabel',
     ];
@@ -40,7 +40,7 @@ class ImageAspectRatio extends AbstractValidator
      */
     public function __construct($options = null)
     {
-        $opts = is_array($options) ? $options : (is_object($options) ? (array) $options : []);
+        $opts = $options instanceof \Traversable ? iterator_to_array($options) : (array) $options;
 
         // parse ratio option: must be string like "x:y"
         if (isset($opts['ratio'])) {
@@ -58,7 +58,7 @@ class ImageAspectRatio extends AbstractValidator
             $this->tolerance = $t;
         }
 
-        parent::__construct($options);
+        parent::__construct($opts);
     }
 
     /**
@@ -68,8 +68,9 @@ class ImageAspectRatio extends AbstractValidator
      * @param mixed|null $file
      * @return bool
      */
-    public function isValid($value, $file = null)
+    public function isValid($value, $file = null): bool
     {
+        $this->setValue($value);
         $filePath = $this->resolveFilePath($value, $file);
         if ($filePath === null || !is_readable($filePath)) {
             $this->error(self::INVALID_IMAGE);
