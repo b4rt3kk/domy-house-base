@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Opcjonalny generator nazwanych tras konsumenta pozwala wspólnej nawigacji działać bez runtime Laminas MVC, z zachowaniem explicit resolvedHref i routera.
+
 - Nawigacja tabeli może otrzymać jawnie rozwiązany href od konsumenta PSR-7, zachowując wspólny pasek akcji i kontrolę dostępu (#1186 w MVC).
 
 - Sprawdzanie uprawnienia rekordowego bez trybu lub właściciela działa bez ostrzeżeń na PHP 8.6 i zachowuje odmowę dostępu (#1186 w MVC).

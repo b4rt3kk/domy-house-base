@@ -113,3 +113,9 @@ rzeczywistym partialem w `AdminParentNavigationTest` (także pusty pasek,
 RBAC, deduplikacja, ID rodzica, brak opt-in oraz pozycja ikony).
 
 Budowa drzewa nawigacji, RBAC i breadcrumbs może działać bez bootstrapa MVC. `Base\Navigation\Page\Mvc` pobiera router przy pierwszym `getHref()` lub `getRouter()`. Jawnie przekazany router zachowuje pierwszeństwo. Weryfikuj osobno złożenie URL i operacje na drzewie.
+
+Konsument PSR może zarejestrować `Base\Navigation\PathGenerator`.
+`Page\Mvc::getHref()` używa go bez instancji Application i bez
+natywnego routera; przekazuje jawne parametry, query i fragment.
+Jawnie obliczony resolvedHref oraz jawnie przekazany router zachowują
+pierwszeństwo. Generator nie przejmuje ID z bieżącego żądania.

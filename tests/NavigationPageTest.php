@@ -49,6 +49,24 @@ final class NavigationPageTest extends TestCase
         self::assertTrue($page->isActive(true));
     }
 
+    public function testConsumerPathGeneratorDoesNotRequireClassicMvc(): void
+    {
+        $generator=new class implements \Base\Navigation\PathGenerator {
+            public function __invoke(?string $route,array $params=[],array $options=[]):string
+            {
+                TestCase::assertSame('routing',$route);
+                TestCase::assertSame(['id'=>71,'action'=>'edititem'],$params);
+                TestCase::assertSame(['page'=>2],$options['query']);
+                TestCase::assertSame('details',$options['fragment']);
+                return '/routing/edititem/71?page=2#details';
+            }
+        };
+        $services=new ServiceManager(['services'=>[\Base\Navigation\PathGenerator::class=>$generator]]);
+        $page=new Mvc(['serviceManager'=>$services,'route'=>'routing','action'=>'edititem','params'=>['id'=>71],
+            'query'=>['page'=>2],'fragment'=>'details']);
+        self::assertSame('/routing/edititem/71?page=2#details',$page->getHref());
+    }
+
     public function testExistingMvcRouterStillAssemblesLinks(): void
     {
         $router = new TreeRouteStack();

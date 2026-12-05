@@ -66,6 +66,17 @@ class Mvc extends \Laminas\Navigation\Page\Mvc
     public function getHref()
     {
         if ($this->resolvedHref !== null) return $this->resolvedHref;
+        if (parent::getRouter() === null) {
+            $services = $this->getServiceManager();
+            if ($services->has(\Base\Navigation\PathGenerator::class)) {
+                $params = (array) $this->getParams();
+                if ($this->getAction() !== null) $params['action'] = $this->getAction();
+                return $services->get(\Base\Navigation\PathGenerator::class)(
+                    $this->getRoute(), $params, ['query'=>$this->getQuery() ?? [], 'fragment'=>$this->getFragment() ?? '']
+                );
+            }
+        }
+
         // The parent reads its router property directly when assembling the URL.
         $this->getRouter();
         return parent::getHref();
