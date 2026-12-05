@@ -1,12 +1,20 @@
 <?php
 
 declare(strict_types=1);
-require_once dirname(__DIR__) . '/src/Base/Form/AbstractForm.php';
+require_once dirname(__DIR__, 2) . '/src/Base/Form/AbstractForm.php';
 
 final class FilterViewForm extends \Base\Form\AbstractForm {}
 
 final class PaginatorFilterViewTest extends \PHPUnit\Framework\TestCase
 {
+    private $previousSession;
+    protected function setUp():void
+    {
+        $this->previousSession=\Base\Session\BrowserSession::current();
+        \Base\Session\BrowserSession::setCurrent(new \Base\Session\BrowserSession(null));
+    }
+    protected function tearDown():void {\Base\Session\BrowserSession::setCurrent($this->previousSession);}
+
     private function render(array $data, bool $validate = false): array
     {
         $form = new FilterViewForm();
@@ -25,7 +33,7 @@ final class PaginatorFilterViewTest extends \PHPUnit\Framework\TestCase
             public function partial($name, $params) { return '<form></form>'; }
         };
         $view->setResolver(new \Laminas\View\Resolver\TemplateMapResolver([
-            'filter'=>dirname(__DIR__).'/src/view/partials/paginator_filter.phtml',
+            'filter'=>dirname(__DIR__, 2).'/src/view/partials/paginator_filter.phtml',
         ]));
         $html = $view->render('filter', compact('form','paginator'));
         self::assertSame($before, $form->getMessages(), 'Rendering must not validate or alter field errors');

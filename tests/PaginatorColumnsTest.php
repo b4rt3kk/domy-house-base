@@ -122,14 +122,18 @@ final class PaginatorColumnsTest extends TestCase
         $paginator = $this->paginator();
         $entity = new class extends \Base\Db\Table\AbstractEntity {};
         $entity->setHeadersMapping(['name' => ['title' => 'Nazwa']]);
-        $rows = new \Laminas\Db\ResultSet\ResultSet();
-        $rows->setArrayObjectPrototype($entity);
-        $rows->initialize([['name' => 'Widoczny tekst', 'optional' => 'Ukryty tekst', 'secret' => 'Sekret']]);
-        $view = new \Laminas\View\Renderer\PhpRenderer();
-        $view->setResolver(new \Laminas\View\Resolver\TemplateMapResolver([
-            'base/table' => dirname(__DIR__) . '/src/view/partials/table.phtml',
-        ]));
-        $html = $view->render('base/table', ['data' => $rows, 'headers' => $paginator->getVisibleHeaders(), 'responsive' => true]);
+        $entity->exchangeArray(['name'=>'Widoczny tekst','optional'=>'Ukryty tekst','secret'=>'Sekret']);
+        $resolver=new \Laminas\View\Resolver\TemplateMapResolver(['base/table'=>dirname(__DIR__).'/src/view/partials/table.phtml']);
+        if (method_exists(\Laminas\View\Renderer\PhpRenderer::class,'setResolver')) {
+            $view=new \Laminas\View\Renderer\PhpRenderer();$view->setResolver($resolver);
+        } else {
+            $helpers=new \Laminas\View\HelperPluginManager(new \Laminas\ServiceManager\ServiceManager(),[
+                'services'=>['inlineScript'=>new \Laminas\View\Helper\InlineScript(new \Laminas\Escaper\Escaper(),new \Laminas\View\Helper\Doctype())],
+            ]);
+            $view=new \Laminas\View\Renderer\PhpRenderer($helpers,$resolver,false);
+        }
+        $html=$view->render('base/table',['paginator'=>$paginator,'data'=>[$entity],'headers'=>$paginator->getVisibleHeaders(),
+            'responsive'=>true,'allow_mass_actions'=>false]);
         self::assertStringContainsString('Widoczny tekst', $html);
         self::assertStringNotContainsString('Ukryty tekst', $html);
         self::assertStringNotContainsString('Sekret', $html);

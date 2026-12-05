@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Rozdzielono natywne testy kontraktów Base od testów klasycznych adapterów Laminas MVC, DB i Form. Native suite obejmuje czytnik słownika, kontekst tras, generator adresów, wybór kolumn, renderer oraz archiwum dostarczane przez konsumenta. Legacy suite zachowuje testy poprzedniego profilu PHP, w tym transakcje mass edit i formularze; nie uruchamia się bez wymaganych bibliotek.
+
 - Opcjonalny generator nazwanych tras konsumenta pozwala wspólnej nawigacji działać bez runtime Laminas MVC, z zachowaniem explicit resolvedHref i routera.
 
 - Nawigacja tabeli może otrzymać jawnie rozwiązany href od konsumenta PSR-7, zachowując wspólny pasek akcji i kontrolę dostępu (#1186 w MVC).

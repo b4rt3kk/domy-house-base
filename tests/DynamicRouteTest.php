@@ -2,26 +2,20 @@
 declare(strict_types=1);
 
 use Base\Route\Dynamic\Routes;
-use Base\Route\DynamicRoute;
 use PHPUnit\Framework\TestCase;
 
 final class DynamicRouteTest extends TestCase
 {
-    public function testMvcSingletonSharesRouteContextAndOtherInstancesRemainIndependent(): void
+    public function testNativeSingletonSharesRouteContextAndOtherInstancesRemainIndependent():void
     {
-        $routes = Routes::getInstance();
-        $adapter = DynamicRoute::getInstance();
-        $previous = $routes->getMatchedParameters();
+        $routes=Routes::getInstance();$previous=$routes->getMatchedParameters();
         try {
-            $adapter->setAssembledParams(['category' => 'pierwsza']);
-            self::assertSame(['category' => 'pierwsza'], $routes->getMatchedParameters());
-            $separate = new DynamicRoute();
-            $separate->setAssembledParams(['city' => 'druga']);
-            $routes->setMatchedParameters(['idRoutingRule' => 7]);
-            self::assertSame(['idRoutingRule' => 7], $adapter->getAssembledParams());
-            self::assertSame(['city' => 'druga'], $separate->getAssembledParams());
-        } finally {
-            $routes->setMatchedParameters($previous);
-        }
+            $routes->setMatchedParameters(['category'=>'pierwsza']);
+            self::assertSame(['category'=>'pierwsza'],Routes::getInstance()->getMatchedParameters());
+            $separate=new Routes();$separate->setMatchedParameters(['city'=>'druga']);
+            $routes->setMatchedParameters(['idRoutingRule'=>7]);
+            self::assertSame(['idRoutingRule'=>7],Routes::getInstance()->getMatchedParameters());
+            self::assertSame(['city'=>'druga'],$separate->getMatchedParameters());
+        } finally {$routes->setMatchedParameters($previous);}
     }
 }

@@ -1,8 +1,8 @@
 <?php
 
 declare(strict_types=1);
-require_once dirname(__DIR__) . '/src/Base/Form/AbstractForm.php';
-require_once dirname(__DIR__) . '/src/Base/Paginator.php';
+require_once dirname(__DIR__, 2) . '/src/Base/Form/AbstractForm.php';
+require_once dirname(__DIR__, 2) . '/src/Base/Paginator.php';
 
 final class PaginatorFilterTest extends \PHPUnit\Framework\TestCase
 {

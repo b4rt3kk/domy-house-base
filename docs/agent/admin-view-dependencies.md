@@ -119,3 +119,8 @@ Konsument PSR może zarejestrować `Base\Navigation\PathGenerator`.
 natywnego routera; przekazuje jawne parametry, query i fragment.
 Jawnie obliczony resolvedHref oraz jawnie przekazany router zachowują
 pierwszeństwo. Generator nie przejmuje ID z bieżącego żądania.
+
+
+## Profile testów przy migracji platformy
+
+Konsument PHP 8.6 instaluje graf bez Laminas MVC/DB/Form. W tym grafie uruchamiaj `vendor/bin/phpunit --bootstrap vendor/autoload.php -c vendor/bwiechnik/domy-house-base/phpunit-native.xml.dist`. Testuje on natywne kontrakty Base, w tym renderowanie tabeli przez aktualny laminas-view. Zestaw `phpunit-legacy.xml.dist` obejmuje zachowane testy wyłącznie adapterów rollbacku 8.4. Uruchamiaj oba profile jawnie i nie interpretuj braku klasy adaptera jako zaliczonego testu. Odpowiedniki formularzy, filtrów i masowych zapisów PDO sprawdza aplikacja MVC/API w próbach HTTP i PostgreSQL.
