@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Pusta opcja formularza i pusty selektor kolumn wyświetlają `-- Wybierz --`.
+
 - Rozdzielono natywne testy kontraktów Base od testów klasycznych adapterów Laminas MVC, DB i Form. Native suite obejmuje czytnik słownika, kontekst tras, generator adresów, wybór kolumn, renderer oraz archiwum dostarczane przez konsumenta. Legacy suite zachowuje testy poprzedniego profilu PHP, w tym transakcje mass edit i formularze; nie uruchamia się bez wymaganych bibliotek.
 
 - Opcjonalny generator nazwanych tras konsumenta pozwala wspólnej nawigacji działać bez runtime Laminas MVC, z zachowaniem explicit resolvedHref i routera.

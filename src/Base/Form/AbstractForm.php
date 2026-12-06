@@ -403,7 +403,7 @@ abstract class AbstractForm extends \Laminas\Form\Form
         $this->submit($value, $options);
     }
 
-    protected function addClearStart($values, $label = '-- wybierz --')
+    protected function addClearStart($values, $label = '-- Wybierz --')
     {
         return ['' => $label] + $values;
     }

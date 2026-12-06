@@ -83,7 +83,7 @@ $navigationId = uniqid('paginator-navigation-');
     <div class="accordion-body" data-floating-label="on">
     <div class="base-paginator-columns" data-column-controls data-columns-token="<?= $this->escapeHtmlAttr($paginator->getColumnSelectionToken()) ?>">
         <label for="<?= $navigationId ?>-columns">Wyświetlane kolumny</label>
-        <select id="<?= $navigationId ?>-columns" class="selectpicker-select-filter" multiple data-paginator-columns data-actions-box="true" data-selected-text-format="count > 2" title="Brak wybranych kolumn">
+        <select id="<?= $navigationId ?>-columns" class="selectpicker-select-filter" multiple data-paginator-columns data-actions-box="true" data-selected-text-format="count > 2" title="-- Wybierz --">
             <?php foreach ($columnOptions as $name => $column): ?>
                 <option value="<?= $this->escapeHtmlAttr($name) ?>" <?= in_array($name, $visibleHeaders, true) ? 'selected' : '' ?>><?= $this->escapeHtml(strip_tags($column['label'])) ?></option>
             <?php endforeach; ?>

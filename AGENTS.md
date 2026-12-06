@@ -84,6 +84,8 @@
 
 ## Formularze i walidacja
 
+- W pustym selekcie pokazuj `-- Wybierz --`, gdy użytkownik wskazuje wartość, albo `-- Wszystkie --`, gdy pusty filtr obejmuje wszystkie dostępne wartości. Ta sama zasada dotyczy multiselectów. Nazwa pola pozostaje w etykiecie.
+
 - Przed zmianą dowolnego formularza, jego walidacji, kontraktu błędów API lub komunikatów przeczytaj `docs/agent/form-validation.md`. Zachowaj zgodność reguł Angular/API oraz wszystkie błędy przy polach bez dublowania nad formularzem oraz pojedyncze komunikaty ogólne; sam toast nie wystarcza.
 
 ## Bezpieczeństwo tekstu użytkownika
