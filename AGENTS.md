@@ -1,5 +1,16 @@
 # Repository instructions
 
+## Podejście do zadań i weryfikacja jakości
+
+Przy każdym prompcie zadaniowym, zwłaszcza pierwszym, rozpoczynającym konwersację, agent zawsze przed podjęciem pracy zadaje sobie cztery pytania:
+
+- Co zrobiłby najlepszy fachowiec?
+- Od jakiego sensownego materiału by zaczął?
+- Jakich narzędzi i metod by użył?
+- Co poza tobą i mną pokaże, że wynik jest dobry?
+
+Odpowiedzi wykorzystuj do wyboru podejścia, źródeł, narzędzi i metod oraz ustalenia obiektywnych kryteriów odbioru (np. testów, pomiarów, porównania ze źródłem lub niezależnej weryfikacji). Dobieraj zakres działań i weryfikacji proporcjonalnie do zadania; nie poprzestawaj na własnej ocenie ani akceptacji użytkownika, gdy dostępne są wiarygodne dowody jakości.
+
 ## Wersjonowanie i changelog
 
 - Przed zmianą kodu lub przygotowaniem wydania przeczytaj `docs/agent/versioning.md`.
