@@ -13,3 +13,19 @@ między MVC i API, zapis przez oba procesy, wygaśnięcie wpisu, działanie po
 czyszczeniu oraz zachowanie wyłączonego odczytu i zapisu w środowisku dev.
 
 Elementy trasy pobierają magazyn z kontenera rejestru Routes. Dopasowanie i składanie ścieżki z walidacją przez assembleMatchedPath są dostępne bez tworzenia adaptera HTTP MVC. Singleton adaptera używa parametrów bieżącego dopasowania z rejestru. Odrębne instancje adaptera zachowują własne parametry.
+
+## Granica transakcji
+
+Konsument może zarejestrować `StorageScopeFactory`. Provider otwiera osobny
+`VersionedStorage` dla każdego obliczenia. Zachowaj ten sam obiekt od pierwszego
+odczytu do zapisania wyniku. Klucz zawiera generację widoczną przy odczycie.
+Spóźniony zapis czytelnika pozostaje w starej generacji. W aktywnej transakcji
+zakres omija odczyt i publikację do wspólnego cache. Model przekazuje PDO
+TableGateway, a ręczny SQL używa połączenia wykonującego zapis.
+
+Funkcja zmieniająca generację musi użyć tej samej transakcji co zapis danych.
+Jej błąd przerywa operację. Sprzątanie plików pozostaje niezależną optymalizacją.
+Rollback i powrót do savepointu podlegają semantyce bazy. Po zakończeniu operacji
+otwórz nowy zakres, także w długotrwałym CLI. TTL i wyłączenie cache zapytań
+czasowych należą do konsumenta. Klasyczne instalacje bez fabryki zakresów
+korzystają z dotychczasowego adaptera i wymagają unieważnienia po commit.

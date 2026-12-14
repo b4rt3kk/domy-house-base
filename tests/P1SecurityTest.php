@@ -108,17 +108,14 @@ final class P1SecurityTest extends TestCase
         self::assertSame("Nazwa;Cena\n\"Test; \"\"A\"\"\";12.34\n", $generator->getBody());
         $model = $this->createMock(Base\Db\Table\AbstractModel::class);
         $entity = $this->createMock(Base\Db\Table\AbstractEntity::class);
-        $entity->method('getHeadersMapping')->willReturn(['name' => ['title' => 'Nazwa']]);
-        $rows = new class($entity) {
-            public function __construct(private object $entity) {}
-            public function getArrayObjectPrototype(): object { return $this->entity; }
-            public function toArray(): array { return [['name' => 'Model']]; }
-        };
-        $model->method('fetchAll')->willReturn($rows);
+        $entity->method('getHeadersMapping')->willReturn(['name' => ['title' => 'Nazwa'], 'internal' => ['title' => 'Ukryte']]);
+        $model->method('getEntity')->willReturn($entity);
+        $model->method('exportRows')->willReturn(new ArrayIterator([['name' => 'Model', 'internal' => 'private']]));
         $services = new Laminas\ServiceManager\ServiceManager(['services' => ['test-model' => $model]]);
         $generator->setServiceManager($services);
         $generator->setData([]);
         $generator->setModelName('test-model');
+        $generator->setColumns(['name']);
         self::assertSame("Nazwa\nModel\n", $generator->getBody());
     }
 }

@@ -11,8 +11,11 @@ use Psr\Container\ContainerInterface;
 final class StorageProvider
 {
     /** Older consumers supply the Laminas factory via their service manager. */
-    public static function get(ContainerInterface $services): object
+    public static function get(ContainerInterface $services, ?\PDO $connection = null): object
     {
+        if ($services->has(StorageScopeFactory::class)) {
+            return $services->get(StorageScopeFactory::class)->open($connection);
+        }
         if ($services->has(StorageInterface::class)) {
             return $services->get(StorageInterface::class);
         }
@@ -22,6 +25,10 @@ final class StorageProvider
 
     public static function invalidate(object $storage): void
     {
+        if ($storage instanceof VersionedStorage) {
+            $storage->flush();
+            return;
+        }
         if ($storage instanceof StorageInterface || get_class($storage) === Filesystem::class) {
             try {
                 $storage->flush();

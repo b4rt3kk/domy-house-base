@@ -5,6 +5,10 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Duże eksporty PostgreSQL używają kursora i strumienia pliku, z zachowaniem filtrów, kolejności wybranych kolumn i ochrony komórek CSV (#50).
+- Konsument może powiązać wersję kluczy współdzielonego cache z zatwierdzonym zapisem i wyłączyć publikację danych transakcji (#60).
+- Opisano testowanie dokładnej rewizji Base z autoloaderem i zależnościami konsumenta przed przypięciem jej w lockfile (#62).
+
 - Pusta opcja formularza i pusty selektor kolumn wyświetlają `-- Wybierz --`.
 
 - Rozdzielono natywne testy kontraktów Base od testów klasycznych adapterów Laminas MVC, DB i Form. Native suite obejmuje czytnik słownika, kontekst tras, generator adresów, wybór kolumn, renderer oraz archiwum dostarczane przez konsumenta. Legacy suite zachowuje testy poprzedniego profilu PHP, w tym transakcje mass edit i formularze; nie uruchamia się bez wymaganych bibliotek.

@@ -143,18 +143,18 @@ class Generator extends \Base\Logic\AbstractLogic
     
     public function getBody()
     {
-        $data = $this->getData();
-        
-        if (empty($data)) {
-            $data = $this->getDataFromModel();
-        }
-        
-        $stream = $this->openStream($this->getHeaders(), $data);
+        $stream = $this->configuredStream();
         try {
             return stream_get_contents($stream);
         } finally {
             fclose($stream);
         }
+    }
+
+    private function configuredStream()
+    {
+        $rows = $this->getData() ?: $this->getDataFromModel();
+        return $this->openStream($this->getHeaders(), $rows);
     }
 
     /** Return a rewound temporary stream. The caller owns the stream. */
@@ -206,14 +206,13 @@ class Generator extends \Base\Logic\AbstractLogic
             $fileName = $this->generateFileName();
         }
         
-        $body = $this->getBody();
-        
-        $this->outputFileHeaders([
-            'filename' => $fileName,
-            'size' => strlen($body),
-        ]);
-        
-        echo $body;
+        $stream = $this->configuredStream();
+        try {
+            $this->outputFileHeaders(['filename' => $fileName, 'size' => fstat($stream)['size']]);
+            fpassthru($stream);
+        } finally {
+            fclose($stream);
+        }
         exit;
     }
     
@@ -239,29 +238,16 @@ class Generator extends \Base\Logic\AbstractLogic
     protected function getDataFromModel()
     {
         $model = $this->getConfiguredModel();
-        $select = $this->getSelect();
-        $columns = $this->getColumns();
-        
-        $data = $model->fetchAll($select);
-        $prototype = $data->getArrayObjectPrototype();
-        /* @var $prototype \Base\Db\Table\AbstractEntity */
-        
-        $headersMapping = $prototype->getHeadersMapping();
-        $headersFromModel = [];
-        
-        // ustawienie nagłówków
-        foreach ($headersMapping as $headerKey => $headerMapping) {
-            $headersFromModel[$headerKey] = $headerMapping['title'];
+        $mapping = $model->getEntity()->getHeadersMapping();
+        $headers = [];
+        foreach ($this->getColumns() ?: array_keys($mapping) as $column) {
+            if (!isset($mapping[$column])) {
+                throw new \InvalidArgumentException('Unknown export column.');
+            }
+            $headers[$column] = $mapping[$column]['title'];
         }
-        
-        $this->setHeaders($headersFromModel);
-        
-        if (empty($columns)) {
-            // wszystkie zmapowane  kolumny
-            $columns = array_keys($headersMapping);
-        }
-        
-        return $data->toArray();
+        $this->setHeaders($headers);
+        return $model->exportRows($this->getSelect());
     }
     
     /**
