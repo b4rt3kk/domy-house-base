@@ -26,7 +26,7 @@
 - Gdy adapter uprawnień zwraca iterator encji, bazowy odczyt wildcard obsługuje go bez TableGateway. Adapter z wcześniejszym ResultSet zachowuje prototyp wiersza.
 - Przy eksporcie przez PSR przekazuj mapę kolumn i iterowalne wiersze do `Generator::openStream`. Zwrócony strumień jest ustawiony na początek, a odpowiedzialność za zamknięcie przejmuje konsument. Pusty raport zawiera wiersz nagłówków.
 - CSV chroni także nagłówki. Tekst z prefiksem =,+,-,@ (również po białych znakach) lub początkowym tab/CR/LF otrzymuje apostrof. Liczby PHP i całe dziesiętne zapisy liczb ze znakiem minus pozostają liczbami; wyrażenie -1+2 jest tekstem. Separator, cytowanie i zapisane dane nie zmieniają się. Ochrona dotyczy wygenerowanego pliku; ponowny zapis w arkuszu wymaga zachowania typu tekstowego.
-- Regresje: `OAuthStateTest`, `CsvSafetyTest` oraz `P1SecurityTest`. Testy bez sieci i prawdziwych tokenów, uruchamiane autoloaderem MVC. CI biblioteki sprawdza składnię i metadane; pełne testy kontraktów wymagają zależności konsumenta.
+- Regresje: `OAuthStateTest`, `CsvSafetyTest` oraz `P1SecurityTest`. Testy bez sieci i prawdziwych tokenów, uruchamiane autoloaderem MVC. Test kandydata z zależnościami konsumenta opisuje [procedura kontraktów](consumer-contracts.md).
 
 Domyślny adapter hasła działa także bez pakietu `laminas/laminas-crypt`. W tym wariancie Base używa natywnego bcrypt z kosztem 10 i weryfikuje zapisane hasze przez `password_verify`. Dla konsumentów ze starszym pakietem pozostają dostępne poprzednia klasa i adaptery przekazane przez `setCryptClass`. Przy wymianie zależności sprawdź logowanie starym hashem i odczyt nowego przez poprzedni obraz.
 
@@ -51,3 +51,17 @@ Jeżeli konsument dostarcza AccountWriter, adapter hasła i Google zapisują kon
 Aplikacja przekazuje adapterowi repozytorium GoogleAccounts. Odpowiedź UserInfo jest jedynym źródłem subject, e-maila, flagi email_verified i domeny hd. Repozytorium rozpoznaje istniejący subject przed adresem e-mail i chroni przypisanie w bazie. Konsument bez GoogleAccounts może zalogować konto o zgodnym istniejącym powiązaniu i adresie. Pierwsze powiązanie i rejestracja przez Google wymagają implementacji GoogleAccounts.
 
 Adapter dostawcy dziedziczy konfigurację adaptera hasła, repozytorium kont, callbacki i nazwę magazynu sesji. Tworzenie adresu autoryzacji musi działać przed wyborem konta. Nie przekazuj bieżącego wiersza użytkownika ani danych logowania do nowej próby Google.
+
+## Eksport dużych raportów
+
+Dla PostgreSQL użyj `PostgresRows::read($pdo, $sql, $parameters)` jako źródła
+dla `openStream`. Kursor obejmuje jeden wynik i pobiera po 512 wierszy. Funkcja
+zamyka własną transakcję lub sam kursor, jeśli transakcję otworzył konsument.
+Nazwy kolumn i SQL pochodzą z definicji raportu, filtry przekazuj jako parametry.
+`outputFile()` wysyła strumień tymczasowy ze znaną długością. `getBody()` zgodnie
+z publicznym kontraktem zwraca cały tekst, więc wymaga pamięci na wynik.
+
+Bazowy eksport modelu stosuje SELECT i kolejność kolumn wskazanych w `setColumns`.
+Podklasa z własnym `fetchAll` zachowuje jego reguły widoczności. Dla dużego raportu
+z takim modelem zaimplementuj `exportRows` z tymi samymi regułami w zapytaniu
+kursora. Zachowuj nagłówki, kodowanie komórek i kolejność wyniku.

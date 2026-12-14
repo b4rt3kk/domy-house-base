@@ -287,8 +287,6 @@ abstract class AbstractModel
      */
     public function fetchRow($where = null)
     {
-        $storage = $this->getStorage();
-        
         if (!$where instanceof \Laminas\Db\Sql\Select) {
             $select = $this->select();
             
@@ -301,11 +299,15 @@ abstract class AbstractModel
         
         $select->limit(1);
         
+        if (!$this->getUseCache()) {
+            return $this->getTableGateway()->selectWith($select)->current();
+        }
+        $storage = $this->getStorage();
         $cacheKey = $this->getCacheKey($select);
         
         $row = $storage->getItem($cacheKey);
         
-        if (empty($row) || !$this->getUseCache()) {
+        if (empty($row)) {
             $tableGateway = $this->getTableGateway();
             $data = $tableGateway->selectWith($select);
             /* @var $data \Laminas\Db\ResultSet\ResultSet */
@@ -323,8 +325,6 @@ abstract class AbstractModel
      */
     public function fetchAll($where = null)
     {
-        $storage = $this->getStorage();
-        
         if ($where instanceof \Laminas\Db\Sql\Combine) {
             $connection = $this->getTableGateway()->getAdapter()->getDriver()->getConnection();
             $data = $connection->execute($where->getSqlString($this->getTableGateway()->getAdapter()->getPlatform()));
@@ -346,9 +346,9 @@ abstract class AbstractModel
         
         $tableGateway = $this->getTableGateway();
         
-        $cacheKey = $this->getCacheKey($select);
-        
         if ($this->getUseCache()) {
+            $storage = $this->getStorage();
+            $cacheKey = $this->getCacheKey($select);
             // @todo należy uprościć, tak żeby nie powtarzać kodu pobierania selectWith
             $isError = false;
             
@@ -370,7 +370,7 @@ abstract class AbstractModel
                 $data = $tableGateway->selectWith($select);
             } else {
                 // dane istnieją w cache, pobranie ich do zwrócenia
-                $data = $storage->getItem($cacheKey);
+                $data = $item;
             }
         } else {
             // cache nie jest używane
@@ -382,6 +382,35 @@ abstract class AbstractModel
         return $data;
     }
     
+    /** Uncached export of a caller-scoped select; one cursor on PostgreSQL. */
+    public function exportRows($where = null): iterable
+    {
+        // A consumer may enforce row visibility or transform its result in fetchAll().
+        if ((new \ReflectionMethod($this, 'fetchAll'))->getDeclaringClass()->getName() !== self::class) {
+            foreach ($this->fetchAll($where) as $row) {
+                yield $row instanceof AbstractEntity ? $row->toArray() : $row;
+            }
+            return;
+        }
+        $gateway = $this->getTableGateway();
+        $adapter = $gateway->getAdapter();
+        $select = $where;
+        if (!$select instanceof \Laminas\Db\Sql\Select && !$select instanceof \Laminas\Db\Sql\Combine) {
+            $select = $this->select();
+            if ($where !== null) {
+                $select->where($where);
+            }
+        }
+        $connection = $adapter->getDriver()->getConnection();
+        $resource = $connection->getResource();
+        $sql = $gateway->getSql()->buildSqlString($select);
+        if ($resource instanceof \PDO && $resource->getAttribute(\PDO::ATTR_DRIVER_NAME) === 'pgsql') {
+            yield from \Base\Services\Csv\PostgresRows::read($resource, $sql);
+            return;
+        }
+        yield from $connection->execute($sql);
+    }
+
     /**
      * @param array|mixed $data
      * @param array|mixed $where
@@ -550,7 +579,14 @@ abstract class AbstractModel
     
     protected function getStorage()
     {
-        return \Base\Cache\StorageProvider::get($this->getServiceManager());
+        $services = $this->getServiceManager();
+        if ($services->has(\Base\Cache\StorageScopeFactory::class)) {
+            $connection = $this->getTableGateway()->getAdapter()->getDriver()->getConnection()->getResource();
+            if ($connection instanceof \PDO) {
+                return \Base\Cache\StorageProvider::get($services, $connection);
+            }
+        }
+        return \Base\Cache\StorageProvider::get($services);
     }
     
     protected function getCachePrefix()

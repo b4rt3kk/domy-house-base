@@ -48,6 +48,8 @@ Odpowiedzi wykorzystuj do wyboru podejścia, źródeł, narzędzi i metod oraz u
 
 ## Read only when relevant
 
+- Test kandydata i weryfikacja rzeczywistego lockfile: `docs/agent/consumer-contracts.md`.
+
 - Cache modeli, słowników i tras oraz zgodność adapterów konsumenta: `docs/agent/model-cache.md`.
 
 - Przy aktualizacji PHP fabryki zachowują sygnaturę Laminas z opcjonalnym
