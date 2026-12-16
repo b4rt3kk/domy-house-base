@@ -56,7 +56,7 @@ Odpowiedzi wykorzystuj do wyboru podejścia, źródeł, narzędzi i metod oraz u
   `?array $options = null`. CI sprawdza składnię źródeł i widoków na obu
   wersjach interpretera. Zachowanie biblioteki sprawdzaj w środowisku MVC.
 
-- Przelewy24, transport i podpisane powiadomienia płatnicze: `docs/agent/payment-provider.md`.
+- Przelewy24, transport, podpisane powiadomienia oraz weryfikacja kolejnych sesji: `docs/agent/payment-provider.md`.
 - Magazyn tożsamości MVC/API, logowanie hasłem/Google, konta techniczne, wildcard uprawnień i eksport CSV: `docs/agent/auth-rbac-exports.md`.
 
 - Akcje wierszy, domyślny dropdown admina, odczytowe „Pokaż”, kliknięcie/Enter, RBAC, własne partiale i menu bez obcinania: `docs/agent/table-row-actions.md`. Admin domyślnie używa jednego menu; nowa lista wymaga rzeczywistej akcji podglądu w kontrolerze modułu, jego trasy, uprawnień i breadcrumbs. Wspólny renderer Base nie zastępuje tych elementów.

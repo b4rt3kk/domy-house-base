@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- Test adaptera P24 sprawdza odczyt i podpisaną weryfikację kolejnych sesji na tej samej instancji bez zmiany publicznego API (#70).
+
 - Duże eksporty PostgreSQL używają kursora i strumienia pliku, z zachowaniem filtrów, kolejności wybranych kolumn i ochrony komórek CSV (#50).
 - Konsument może powiązać wersję kluczy współdzielonego cache z zatwierdzonym zapisem i wyłączyć publikację danych transakcji (#60).
 - Opisano testowanie dokładnej rewizji Base z autoloaderem i zależnościami konsumenta przed przypięciem jej w lockfile (#62).

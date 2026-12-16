@@ -34,6 +34,35 @@ final class PaymentProviderTest extends TestCase
         return $provider;
     }
 
+    public function testStatusLookupAndVerificationOfTwoIndependentSessions(): void
+    {
+        $history = [];
+        $responses = [];
+        foreach ([57, 58] as $id) {
+            $responses[] = new Response(200, [], json_encode(['data'=>['status'=>1,'orderId'=>$id,
+                'sessionId'=>'session/'.$id,'currency'=>'PLN','amount'=>1250+$id]], JSON_THROW_ON_ERROR));
+            $responses[] = new Response(200, [], '{"data":{"status":"success"}}');
+        }
+        $provider = $this->provider($responses,$history);
+        foreach ([57, 58] as $id) {
+            $session = 'session/'.$id;
+            $result = json_decode((string)$provider->transactionStatus($session)->getBody(),true,512,JSON_THROW_ON_ERROR)['data'];
+            self::assertSame($session, $result['sessionId']);
+            $provider->setSessionId($session);
+            $provider->setOrderId($result['orderId']);
+            $provider->setAmount(1250+$id);
+            self::assertSame('success', $provider->transactionVerify()->data->status);
+            $get = $history[count($history)-2]['request'];
+            self::assertSame('GET',$get->getMethod());
+            self::assertStringEndsWith('/transaction/by/sessionId/session%2F'.$id,(string)$get->getUri());
+            $put = $history[count($history)-1]['request'];
+            self::assertSame('PUT',$put->getMethod());
+            $body = json_decode((string)$put->getBody(),true,512,JSON_THROW_ON_ERROR);
+            self::assertSame([$id,$session,1250+$id,'PLN',20,21],
+                array_map(static fn ($field) => $body[$field],['orderId','sessionId','amount','currency','merchantId','posId']));
+        }
+    }
+
     public function testVerificationUsesSignedNotificationAndConfiguredTransport(): void
     {
         $history = [];
