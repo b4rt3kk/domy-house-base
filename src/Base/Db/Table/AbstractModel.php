@@ -495,6 +495,12 @@ abstract class AbstractModel
                 'changed_by' => $actorId, 'changed_at' => new \Laminas\Db\Sql\Expression('CURRENT_TIMESTAMP'),
             ], $where);
             if ($count !== count($ids)) throw new \RuntimeException('Incomplete mass update.');
+            $storage = $cache ? $this->getStorage() : null;
+            $versioned = $storage instanceof \Base\Cache\VersionedStorage;
+            if ($versioned) {
+                // getStorage opens a scope on this gateway's PDO. A failed flush must abort the write.
+                $storage->flush();
+            }
             $connection->commit();
         } catch (\Throwable $error) {
             $connection->rollback();
@@ -502,7 +508,7 @@ abstract class AbstractModel
         } finally {
             $this->setUseCache($cache);
         }
-        if ($cache) $this->clearCache();
+        if ($cache && !$versioned) $this->clearCache();
         return $count;
     }
 

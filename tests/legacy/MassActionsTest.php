@@ -95,6 +95,7 @@ final class MassActionsTest extends TestCase
                 if ($this->failWrite) throw new \RuntimeException('Database failed');
                 return count($this->rows);
             }
+            protected function getStorage() { return null; }
             public function clearCache() { $this->events[]='cache'; }
         };
         $model->rows=$rows;$model->failWrite=$failWrite;
@@ -130,6 +131,76 @@ final class MassActionsTest extends TestCase
                 self::fail('Expected rejection');
             } catch (\DomainException $e) { self::assertSame([],$model->writes); }
         }
+    }
+
+    public function testDisabledCacheDoesNotFlush(): void
+    {
+        [$model,$connection]=$this->model([['id'=>1,'ghost'=>false]]);
+        $model->setUseCache(false);
+        $connection->expects(self::once())->method('commit');
+        self::assertSame(1,$model->updateMass([1],['status'=>2],7,static fn()=>true,static fn()=>null));
+        self::assertFalse($model->getUseCache());
+        self::assertSame(['lock'],$model->events);
+    }
+
+    public function testVersionedMassWriteUsesGatewayTransaction(): void
+    {
+        $dsn = getenv('BASE_MASS_TEST_DSN');
+        if (!$dsn) self::markTestSkipped('Requires isolated PostgreSQL.');
+        self::assertMatchesRegularExpression('#^pgsql:host=/tmp/dh-replies-pg-[\w-]+/socket;dbname=dh_replies_test$#D', $dsn);
+        $db = new \PDO($dsn);
+        $reader = new \PDO($dsn);
+        $db->exec('CREATE TABLE mass_test (id integer primary key, status integer, ghost boolean DEFAULT false,
+            created_by integer, changed_by integer, changed_at timestamptz);
+            INSERT INTO mass_test (id,status) VALUES (1,1),(2,1);
+            CREATE TABLE mass_flush (writer xid8)');
+        $adapter = new \Laminas\Db\Adapter\Adapter(new \Laminas\Db\Adapter\Driver\Pdo\Pdo($db));
+        $gateway = new \Laminas\Db\TableGateway\TableGateway('mass_test', $adapter);
+        $inner = $this->createMock(\Base\Cache\StorageInterface::class);
+        $inner->expects(self::once())->method('flush');
+        $reject = false;
+        $calls = 0;
+        $factory = $this->createMock(\Base\Cache\StorageScopeFactory::class);
+        $factory->expects(self::exactly(2))->method('open')->with(self::identicalTo($db))->willReturnCallback(
+            static function (\PDO $pdo) use ($inner, $reader, &$calls, &$reject) {
+                return new \Base\Cache\VersionedStorage($inner, $pdo, static fn()=>'unused',
+                    static function (\PDO $writer) use ($reader, &$calls, &$reject) {
+                        ++$calls;
+                        self::assertTrue($writer->inTransaction());
+                        self::assertSame(2,$writer->query('SELECT count(*) FROM mass_test WHERE xmin::text=pg_current_xact_id()::text')->fetchColumn());
+                        $writer->exec('INSERT INTO mass_flush VALUES (pg_current_xact_id())');
+                        self::assertSame($reject ? 4 : 2,$reader->query('SELECT sum(status) FROM mass_test')->fetchColumn());
+                        self::assertSame($reject ? 1 : 0,$reader->query('SELECT count(*) FROM mass_flush')->fetchColumn());
+                        if ($reject) throw new \RuntimeException('Invalidation refused');
+                    });
+            });
+        $services = new \Laminas\ServiceManager\ServiceManager(['services'=>[\Base\Cache\StorageScopeFactory::class=>$factory]]);
+        $model = new class($gateway, $services) extends \Base\Db\Table\AbstractModel {
+            public function __construct($gateway, private \Laminas\ServiceManager\ServiceManager $services) {
+                $this->setTableGateway($gateway);
+            }
+            public function getServiceManager(): \Laminas\ServiceManager\ServiceManager { return $this->services; }
+            public function getTableColumns() { return array_flip(['status','changed_at','changed_by']); }
+            public function getEntity() { return new class extends \Base\Db\Table\AbstractEntity {
+                protected $allowMassActions=true;
+                protected $massEditableFields=['status'=>[]];
+            }; }
+        };
+        $write = static fn(int $value)=>$model->updateMass([1,2],['status'=>$value],7,static fn()=>true,static fn()=>null);
+        self::assertSame(2,$write(2));
+        self::assertTrue($model->getUseCache());
+        $reject = true;
+        try {
+            $write(3);
+            self::fail('Expected rollback');
+        } catch (\RuntimeException $error) {
+            self::assertSame('Invalidation refused',$error->getMessage());
+        }
+        self::assertSame(2,$calls);
+        self::assertTrue($model->getUseCache());
+        self::assertFalse($db->inTransaction());
+        self::assertSame(2,$reader->query('SELECT count(*) FROM mass_test t JOIN mass_flush f ON t.xmin::text=f.writer::text WHERE t.status=2')->fetchColumn());
+        self::assertSame(1,$reader->query('SELECT count(*) FROM mass_flush')->fetchColumn());
     }
 
     public function testWriteFailureRollsBackAndRestoresCacheFlag(): void

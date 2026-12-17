@@ -25,6 +25,8 @@ TableGateway, a ręczny SQL używa połączenia wykonującego zapis.
 
 Funkcja zmieniająca generację musi użyć tej samej transakcji co zapis danych.
 Jej błąd przerywa operację. Sprzątanie plików pozostaje niezależną optymalizacją.
+W updateMass wyłączenie cache dotyczy wewnętrznego update.
+Dla pierwotnie włączonego cache zgłoś zmianę wersji raz przed commit na PDO gatewaya.
 Rollback i powrót do savepointu podlegają semantyce bazy. Po zakończeniu operacji
 otwórz nowy zakres, także w długotrwałym CLI. TTL i wyłączenie cache zapytań
 czasowych należą do konsumenta. Klasyczne instalacje bez fabryki zakresów
