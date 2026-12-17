@@ -5,6 +5,8 @@ stanu, nie rekonstrukcją historii 1.x ani deklaracją napraw otwartych issue au
 
 ## [Unreleased]
 
+- #69. Edycja masowa zatwierdza dane i zmianę generacji cache w jednej transakcji. Błąd unieważnienia wycofuje całą edycję.
+
 - Test adaptera P24 sprawdza odczyt i podpisaną weryfikację kolejnych sesji na tej samej instancji bez zmiany publicznego API (#70).
 
 - Duże eksporty PostgreSQL używają kursora i strumienia pliku, z zachowaniem filtrów, kolejności wybranych kolumn i ochrony komórek CSV (#50).

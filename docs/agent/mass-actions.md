@@ -78,7 +78,9 @@ kontekstu podaje zaufany kod. Wymagane są standardowe kolumny ghost, autora,
 `changed_by` i `changed_at`. Wszystkie rekordy muszą istnieć, nie być ghost i
 przejść kontrolę uprawnień/reguł przed pierwszym zapisem. Jeden UPDATE,
 sprawdzenie liczby zmienionych rekordów i rollback przy błędzie zapewniają
-atomowość. Cache jest czyszczony po commit; oryginalna flaga cache wraca również
+atomowość. Zakres VersionedStorage z PDO gatewaya zgłasza unieważnienie
+przed commit po sprawdzeniu liczby wierszy. Błąd zgłoszenia wycofuje zapis.
+Klasyczne adaptery czyść po commit. Oryginalna flaga cache wraca również
 po błędzie. Nie uruchamiaj tej metody wewnątrz już otwartej transakcji.
 
 `Rejection` oznacza bezpieczny komunikat operacyjny, `FieldException` wskazuje
@@ -88,8 +90,11 @@ lub wykonuje skutki uboczne nieobjęte konfiguracją masową.
 
 ## Walidacja i publikacja
 
-`tests/MassActionsTest.php` obejmuje selekcję, allowlistę, CSRF, tryby pól,
+`tests/legacy/MassActionsTest.php` obejmuje selekcję, allowlistę, CSRF, tryby pól,
 SQL/parametry/blokady, walidację przed zapisem, audyt, commit i rollback.
+W profilu Laminas z izolowaną bazą narzędzia check-p1.py przekaż DSN gniazda
+jako BASE_MASS_TEST_DSN. Test używa dwóch PDO i porównuje XID zapisów z XID
+unieważnienia. Bez DSN ten przypadek zostanie pominięty.
 MVC ma bootstrap `tools/test-with-local-base.php` sterowany `BASE_SOURCE_ROOT`
 oraz `tools/check-admin-mass-actions.py --base-source-root ../domy-house-base/src`.
 Test przeglądarkowy renderuje rzeczywiste partiale i sprawdza wybór, uprawnienia,

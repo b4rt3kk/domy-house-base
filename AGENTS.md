@@ -61,7 +61,7 @@ Odpowiedzi wykorzystuj do wyboru podejścia, źródeł, narzędzi i metod oraz u
 
 - Akcje wierszy, domyślny dropdown admina, odczytowe „Pokaż”, kliknięcie/Enter, RBAC, własne partiale i menu bez obcinania: `docs/agent/table-row-actions.md`. Admin domyślnie używa jednego menu; nowa lista wymaga rzeczywistej akcji podglądu w kontrolerze modułu, jego trasy, uprawnień i breadcrumbs. Wspólny renderer Base nie zastępuje tych elementów.
 
-- Akcje masowe tabel, `allowMassActions`/`massActions`, pola formularza i atomowy zapis grupy: `docs/agent/mass-actions.md`. Sprawdzaj całą zablokowaną selekcję przed pierwszym zapisem; pusta wartość nie oznacza automatycznie wyczyszczenia.
+- Akcje masowe tabel, `allowMassActions`/`massActions`, pola formularza i atomowy zapis grupy: `docs/agent/mass-actions.md`. W updateMass zgłaszaj zmianę generacji na PDO gatewaya przed commit, klasyczny cache czyść po commit. Sprawdzaj całą zablokowaną selekcję przed pierwszym zapisem; pusta wartość nie oznacza automatycznie wyczyszczenia.
 
 - Wybór kolumn paginatorów, `headersMapping.defaultVisible/selectable`, sesyjne preferencje i kontrakt AJAX/CSRF: `docs/agent/paginator-columns.md`.
 
